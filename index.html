@@ -18,17 +18,83 @@
 <div class="paper" id="step1box"><div class="inputRow"><div><strong style="font-size:1.07rem">Sketch your prediction</strong><div class="small">Drag the purple endpoint or use the slider</div></div><span class="bigvalue" id="guessValue">+8.0°C</span></div><div class="svgbox"><svg id="guessPlot" viewBox="0 0 570 305" role="img" aria-label="Interactive schematic prediction line chart for the year 2100"><g id="guessGrid"></g><path id="guessPath" class="guesspath"></path><line id="revealLine" class="revealpath" x1="53" x2="538" style="display:none"/><text id="revealLabel" x="60" font-size="14" font-weight="900" style="display:none"></text><circle id="guessPulse" r="12" fill="none" stroke="#6975dc" stroke-width="3"/><g id="dragHint"><g class="bob"><rect x="372" y="0" width="128" height="30" rx="15" fill="#6975dc"/><text x="436" y="20" text-anchor="middle" fill="#fff" font-size="14" font-weight="800">↕ Drag me</text></g></g><circle id="guessHit" class="guess-hit" r="22" fill="transparent"/><circle id="guessDot" r="12" fill="#6975dc" stroke="white" stroke-width="4"/><text id="guessDotText" text-anchor="end" fill="#505dcb" font-size="14" font-weight="800"></text><text x="53" y="288" class="axislabel">2020</text><text x="538" y="288" text-anchor="end" class="axislabel">2100</text><text x="285" y="302" text-anchor="middle" class="axislabel">Illustrative shape based on your 2100 guess</text></svg></div><input class="range" type="range" id="guessRange" min="0" max="20" step="0.5" value="8" aria-label="Your guess for Arctic warming in degrees Celsius"><div class="small">All anomalies are relative to the 1995–2014 average, not absolute temperatures.</div></div>
 <aside class="side"><div id="step2box"><div class="sidetop">Choose your possible future</div><p class="small" style="margin-top:4px">Pick an emissions scenario</p><div class="seg" id="scenarios"><button data-scenario="low">Low</button><button data-scenario="mid">Middle</button><button class="active" data-scenario="high">High</button></div></div><div><div style="font-size:.81rem;color:#4d7e89">YOUR ESTIMATE</div><div class="fact" id="guessLarge">8.0°</div><p class="note">How close do you think you are?</p></div><div class="result" id="result" aria-live="polite"><div class="small">THE REVEAL · CanESM5, 2081–2100</div><strong id="resultTemp">+14.3°C</strong><p id="resultText" style="font-size:.91rem;margin:5px 0 0"></p></div><button class="btn" id="revealBtn" disabled>Reveal the future ↗</button><div class="small" id="revealHint">Finish steps 1 and 2 first</div></aside>
 </div><p class="note" style="margin-top:17px">Prototype note: right now the reveal shows the 2081–2100 average only. In the final version, readers will draw their full curve and we will reveal the real yearly CMIP6 lines.</p></div></section>
-<section class="section mapstory" id="timemachine" data-chapter="03 / 05"><div class="inner"><div class="chapterline" style="color:#84e0f0">CHAPTER 02 · THE TIME MACHINE</div><h2>Travel through<br>the decades.</h2><p class="lead">Soon you will fly over the North Pole and watch the Arctic change, year by year, from 2015 to 2100. <span class="soon">Coming next</span></p><div class="mapGrid">
-<div class="mapPanel"><svg class="polarArt" viewBox="0 0 620 540" role="img" aria-label="Decorative circular Arctic scene; not a climate temperature map"><defs><radialGradient id="pole" cx="50%" cy="38%" r="70%"><stop offset="0%" stop-color="#cfedf0"/><stop offset="65%" stop-color="#6aa8bc"/><stop offset="100%" stop-color="#256481"/></radialGradient><linearGradient id="ice" x1="0" y1="0" x2=".8" y2="1"><stop stop-color="#ffffff"/><stop offset="100%" stop-color="#8ed8d6"/></linearGradient></defs><circle cx="300" cy="270" r="232" fill="#bee9f5" opacity=".05" stroke="#91eaff" stroke-width="2" stroke-dasharray="5 10"/><circle cx="300" cy="270" r="196" fill="url(#pole)"/><circle cx="300" cy="270" r="196" fill="none" stroke="#b8ffff" stroke-width="3"/><circle cx="300" cy="270" r="149" fill="none" stroke="#e8ffff" opacity=".5" stroke-dasharray="6 8"/><circle cx="300" cy="270" r="95" fill="none" stroke="#e8ffff" opacity=".4" stroke-dasharray="4 8"/><path id="iceA" fill="url(#ice)" stroke="#c5f9f6" stroke-width="3" d="M265 132L345 158 389 235 368 296 311 330 233 312 192 266 216 189Z"/><path fill="#f3ffff" opacity=".65" d="M240 206L285 170 335 205 302 221 266 218Z"/><path id="iceB" fill="#d0f8f5" d="M135 250L165 232 194 262 166 283 139 268Z M387 337L419 326 442 351 416 368Z M326 387L356 382 375 400 344 416Z"/><circle cx="300" cy="270" r="5" fill="#0a3248"/><text x="300" y="27" text-anchor="middle" fill="#b8eaf2" font-size="17" font-weight="800">NORTH POLE · 90° N</text><text x="300" y="523" text-anchor="middle" fill="#c5e8ee" font-size="15">DESIGN SKETCH · REAL MAP COMING NEXT</text></svg></div>
-<div class="mapControls"><div class="eyebrow" style="color:#3784a0">HOW IT WILL WORK</div><ol class="plan"><li><b>A real map</b> of the Arctic seen from above, built in D3 from CMIP6 gridded temperature data.</li><li><b>Color = warming.</b> Blue spots warm a little, red spots warm a lot (°C above 1995–2014).</li><li><b>Drag a year slider</b> from 2015 to 2100 and watch the Arctic turn red.</li><li><b>Switch Low / Middle / High</b> to see how our choices change the speed.</li></ol><p class="warning">The picture on the left is a design sketch only. It does not show data yet.</p></div></div></div></section>
+<section class="section mapstory" id="timemachine" data-chapter="03 / 05"><div class="inner"><div class="chapterline" style="color:#84e0f0">CHAPTER 02 · THE TIME MACHINE</div><h2>Travel through<br>the decades.</h2><p class="lead">Fly over the North Pole and watch projected Arctic warming, year by year, from 2015 to 2100. Color shows near-surface air temperature anomaly (°C above the 1995–2014 average) from CanESM5.</p>
+<div class="mapGrid">
+<div class="mapPanel">
+  <div class="polarWrap" id="polarWrap">
+    <div class="polarStatus" id="polarStatus" role="status">Loading Arctic temperature data…</div>
+    <canvas id="polarCanvas" width="620" height="620" aria-hidden="true"></canvas>
+    <svg class="polarOverlay" id="polarOverlay" viewBox="0 0 620 620" role="img" aria-label="Interactive Arctic polar map of temperature anomalies">
+      <g id="polarGraticule"></g>
+      <g id="polarCoast"></g>
+      <g id="polarHighlight"></g>
+      <circle id="polarRim" cx="310" cy="310" r="280" fill="none" stroke="#b8ffff" stroke-width="2.5"/>
+      <text x="310" y="28" text-anchor="middle" fill="#b8eaf2" font-size="15" font-weight="800">NORTH POLE · 90° N</text>
+      <text x="310" y="608" text-anchor="middle" fill="#9ec9d6" font-size="12">60° N boundary · CanESM5 tas anomalies</text>
+    </svg>
+  </div>
+  <div class="mapLegend" id="mapLegend" aria-hidden="true">
+    <div class="legendTitle">Temperature anomaly (°C vs 1995–2014)</div>
+    <div class="legendBarWrap"><canvas id="legendCanvas" width="260" height="14"></canvas></div>
+    <div class="legendTicks" id="legendTicks"></div>
+  </div>
+</div>
+<div class="mapControls">
+  <div class="eyebrow" style="color:#3784a0">YEAR</div>
+  <div class="year" id="yearLabel">2050</div>
+  <label class="yearLabelRow" for="yearRange"><span>2015</span><span>2100</span></label>
+  <input class="range" type="range" id="yearRange" min="2015" max="2100" step="1" value="2050" list="yearTicks" aria-label="Selected year from 2015 to 2100">
+  <datalist id="yearTicks">
+    <option value="2015" label="2015"></option>
+    <option value="2020" label="2020"></option>
+    <option value="2030" label="2030"></option>
+    <option value="2040" label="2040"></option>
+    <option value="2050" label="2050"></option>
+    <option value="2060" label="2060"></option>
+    <option value="2070" label="2070"></option>
+    <option value="2080" label="2080"></option>
+    <option value="2090" label="2090"></option>
+    <option value="2100" label="2100"></option>
+  </datalist>
+  <div class="decadeTicks" aria-hidden="true"><span>2015</span><span>2030</span><span>2050</span><span>2070</span><span>2100</span></div>
+  <div class="eyebrow" style="color:#3784a0;margin-top:18px">EMISSIONS PATHWAY</div>
+  <div class="seg" id="tmScenarios" role="group" aria-label="Emissions scenario">
+    <button type="button" data-scenario="low">Low</button>
+    <button type="button" data-scenario="mid">Middle</button>
+    <button type="button" data-scenario="high" class="active">High</button>
+  </div>
+  <p class="scenarioExplain" id="scenarioExplain">Fossil-fuel intensive — emissions keep rising.</p>
+  <div class="locationBar" id="locationBar">
+    <div class="small" id="locationLabel">Showing Arctic-wide average (≥66.5°N)</div>
+    <button type="button" class="btn ghost compact" id="clearLocation" hidden>Reset location</button>
+  </div>
+  <p class="warning">Hover a grid cell for local warming. Click to pin a location on the chart. This shows air temperature, not sea ice.</p>
+</div>
+</div>
+<div class="tmChartPanel">
+  <div class="inputRow" style="padding-bottom:6px">
+    <div>
+      <strong id="tmChartTitle">Arctic average warming</strong>
+      <p class="small" id="tmChartSub">Latitude-weighted mean north of 66.5°N · °C above 1995–2014</p>
+    </div>
+    <span class="pill" style="color:#225368;background:#dbf7fa;border-color:#c0e8eb">LINKED VIEW</span>
+  </div>
+  <svg id="tmChart" viewBox="0 0 700 260" role="img" aria-label="Line chart of Arctic temperature anomalies by emissions scenario"></svg>
+  <div class="tmChartKey" id="tmChartKey"></div>
+</div>
+<p class="methodsNote">Data: CMIP6 CanESM5 (r1i1p1f1) near-surface air temperature (<code>tas</code>). Annual anomalies relative to the 1995–2014 historical mean. Map shows ≥60°N; regional average uses ≥66.5°N with area weighting. One model — not a multi-model ensemble.</p>
+</div></section>
 <section class="section chapter region" id="comparison" data-chapter="04 / 05"><div class="inner"><div class="chapterline">CHAPTER 03 · DISCOVER THE DIFFERENCE</div><h2>Same planet.<br>Different futures.</h2><p class="lead">The whole planet is warming, but not at the same speed. Compare the Arctic (north of 66.5°N) with the global average in each possible future.</p><div class="dumbbell"><div class="inputRow" style="padding-bottom:0"><div><strong>How much faster does the Arctic warm?</strong><p class="small">End-of-century warming (2081–2100), °C above 1995–2014</p></div><span class="pill" style="color:#225368;background:#dbf7fa;border-color:#c0e8eb">REAL DATA</span></div><svg id="comparisonSvg" viewBox="0 0 700 280" role="img" aria-label="Dumbbell chart comparing global and Arctic warming for three CanESM5 emissions scenarios"></svg><div class="key"><span class="swatch" style="background:#d3dfe5;border:2px solid #7394a3"></span> Whole planet <span class="swatch" style="background:#208ed1;margin-left:14px"></span> Arctic, colored by scenario</div><div class="callout"><b>💡 Surprise:</b> the "× faster" number goes <em>down</em> with more emissions (3.9× → 2.5×), but the real gap goes <em>up</em>: from 4.6°C to 8.6°C. More emissions still means a much hotter Arctic.</div></div></div></section>
 <section class="section threshold" id="race" data-chapter="05 / 05"><div class="inner"><div class="chapterline" style="color:#9ee8e9">CHAPTER 04 · THE FINAL REVEAL</div><h2>Who reaches<br>+3°C first?</h2><p class="lead">Not every region hits the same milestone at the same time. Switch scenarios to see when a 10-year running average first crosses +3°C above 1995–2014 in the CanESM5 model.</p><p class="tryit">👆 Try it: click a scenario, then hover a dot</p><div class="seg" id="raceScenarios" style="margin:12px 0 27px"><button data-scenario="low">Low emissions</button><button data-scenario="mid">Middle emissions</button><button data-scenario="high" class="active">High emissions</button></div><div class="race"><div class="small" id="raceSubtitle">SSP5-8.5 · High emissions</div><svg id="raceSvg" viewBox="0 0 780 340" role="img" aria-label="Interactive dot plot showing when regions reach the 3 degree Celsius threshold"></svg><div class="small">× = not reached by 2100. Hover a dot for details. Crossing years come from our proposal analysis and will be recomputed from the CSV for the final version.</div></div></div></section>
 <section class="section chapter writeup" id="writeup"><div class="inner"><div class="chapterline">PROTOTYPE WRITEUP · DSC 106</div><h2>Where we are now.</h2>
 <div class="writeGrid"><div class="writeCard"><h3>What have we done so far?</h3><p>We picked our story: readers guess how much the Arctic will warm by 2100, then compare their guess with CanESM5 projections from CMIP6. We built the full page structure with five chapters: the hook, the guessing game, a polar "time machine," a regional comparison, and a "race to +3°C" chart. The guessing chart already works: readers can drag the point or use the slider, pick a scenario, and reveal the model's 2081–2100 Arctic warming. We also built a D3 dot plot that shows when each region first crosses +3°C, with animated transitions when the scenario changes and tooltips on hover. Our data pipeline (Kelvin to °C, 1995–2014 baseline, latitude-weighted means for the Arctic north of 66.5°N) comes from our Project 3 work.</p></div>
-<div class="writeCard"><h3>What will be the most challenging part?</h3><p>The hardest part will be the polar "time machine" map. We need to load gridded CMIP6 temperature data, project it onto a polar view in D3, and update the colors smoothly as the reader moves the year slider. The raw files are very large, so we must shrink them into small JSON or CSV files that still load quickly in the browser. Another challenge is turning the guess into a true "draw your own line" chart, where the reader sketches a full curve from 2020 to 2100 and we compare it year by year with the real data. Finally, we need to link all charts to one shared scenario and year, so the story stays clear and the charts do not feel disconnected.</p></div></div></div></section>
+<div class="writeCard"><h3>What will be the most challenging part?</h3><p>The polar "time machine" is now live: gridded CanESM5 anomalies on an azimuthal equidistant map, linked to a scenario/year chart with shared state. Remaining challenges include turning the guess into a full drawn trajectory versus real yearly CMIP6 lines, recomputing +3°C crossings from the source series, and keeping every chapter on the same shared year and scenario without drift.</p></div></div></div></section>
 <section class="section ending" id="ending" data-chapter="05 / 05"><div class="inner"><span class="stamp">JOURNEY COMPLETE · 2100</span><h2>The Arctic's future isn't one number.</h2><p>The warming depends on the emissions pathway, the region, and the climate model. By making a prediction and exploring the data, you've discovered why the global average can hide the Arctic's extreme change.</p><a href="#guess" class="btn">Take another journey ↻</a><p style="font-size:.75rem;margin-top:28px">Data: CMIP6 · CanESM5 (r1i1p1f1) · 1995–2014 reference · Arctic north of 66.5°N<br>This standalone file is a design prototype with factual summary visualizations, not a finished scientific dashboard.</p></div></section>
 </main><footer class="footer"><span>© STUDENT DESIGN CONCEPT · GUESS THE ARCTIC</span><span>Made for DSC 106 · Build the final charts with D3.js + CMIP6 data</span></footer>
 <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+<script src="js/state.js"></script>
+<script src="js/polar-map.js"></script>
+<script src="js/time-chart.js"></script>
 <script src="js/main.js"></script>
 </body>
 </html>

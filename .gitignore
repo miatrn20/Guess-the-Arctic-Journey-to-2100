@@ -1,0 +1,2 @@
+# Large CMIP6 source NetCDF — regenerate JSON with scripts/preprocess_arctic_tas.py
+data/canesm5_tas_annual.nc

@@ -6,7 +6,7 @@ An immersive, interactive climate-storytelling website where readers guess how m
 
 ## Current status
 
-🚧 **Concept prototype / work in progress**, not a completed climate-data visualization. The "race to +3°C" chart is built with D3.js (loaded from a CDN). The polar map and year slider are still placeholders and will become real CMIP6 D3 views.
+Chapter 02 **Arctic Time Machine** is implemented: a real CanESM5 polar anomaly map, year slider (2015–2100), scenario controls, hover/selection tooltips, and a linked line chart. Other chapters remain at prototype fidelity (guess reveal uses end-century averages; race chart uses proposal crossing years).
 
 ## How to run locally
 
@@ -23,12 +23,20 @@ Guess-the-Arctic-Journey-to-2100/   (site files live at repo root for GitHub Pag
 ├── css/
 │   └── styles.css      # Colors, layout, responsive styles
 ├── js/
-│   └── main.js         # Prototype interactions (refactor as features grow)
+│   ├── state.js        # Shared year / scenario / location state
+│   ├── polar-map.js    # Chapter 02 polar map
+│   ├── time-chart.js   # Chapter 02 linked line chart
+│   └── main.js         # Guess, comparison, race + bootstrapping
 ├── data/
-│   └── README.md       # Data provenance and future exports
+│   ├── arctic_tas_grid.json          # Browser-ready Arctic gridded anomalies
+│   ├── arctic_mean_timeseries.json   # Arctic (≥66.5°N) mean series
+│   ├── ne_110m_coastline.geojson
+│   └── README.md
+├── scripts/
+│   └── preprocess_arctic_tas.py
 ├── docs/
-│   └── PROJECT_PLAN.md # Team scope and division of work
-├── CONTRIBUTING.md     # Branch and pull-request workflow
+│   └── PROJECT_PLAN.md
+├── CONTRIBUTING.md
 └── README.md
 ```
 
@@ -37,7 +45,7 @@ Guess-the-Arctic-Journey-to-2100/   (site files live at repo root for GitHub Pag
 | Component | Current prototype | Planned real implementation |
 |---|---|---|
 | Guess the warming | End-of-century slider/drag guess + reveal | D3 freehand trajectory & actual time-series comparison |
-| Arctic time machine | Static polar illustration; year label changes | D3 geographic polar heatmap updating with year/scenario |
+| Arctic time machine | D3 polar heatmap + linked chart (CanESM5 tas anomalies) | Polish + optional ensemble comparison |
 | Regional discovery | Description selector and end-period comparison | Linked regional time-series charts with shared hover |
 | Race to +3°C | Scenario-switched milestone plot | Verified year-to-threshold definitions and explanatory tooltips |
 
@@ -45,7 +53,7 @@ Guess-the-Arctic-Journey-to-2100/   (site files live at repo root for GitHub Pag
 
 Project proposal: CanESM5 (r1i1p1f1), CMIP6 near-surface air temperature (`tas`), 1995–2014 baseline, latitude-weighted means, Arctic north of 66.5°N. Scenarios: SSP1-2.6, SSP2-4.5, SSP5-8.5. Example end-century Arctic values in the proposal: +6.2°C, +9.2°C, +14.3°C (2081–2100). These are **one model's projections**, not universal climate forecasts.
 
-See `data/README.md` for validation requirements. No real time-varying gridded climate files are included in this starter.
+See `data/README.md` for provenance and preprocessing. Browser extracts: `arctic_tas_grid.json` and `arctic_mean_timeseries.json` (regenerate with `python scripts/preprocess_arctic_tas.py`).
 
 ## Deployment
 

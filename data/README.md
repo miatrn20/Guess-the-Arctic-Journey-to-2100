@@ -1,14 +1,39 @@
-# Climate data — placeholder directory
+# Climate data
 
-No full CMIP6 arrays are bundled in this starter.
+## Browser-ready exports (used by the site)
 
-Before adding data exports:
+| File | Contents |
+|---|---|
+| `arctic_tas_grid.json` | Arctic map grid (≥60°N): cell geometry once, annual temperature anomalies by scenario/year (2015–2100) |
+| `arctic_mean_timeseries.json` | Latitude-weighted Arctic (≥66.5°N) annual mean anomalies for SSP1-2.6 / SSP2-4.5 / SSP5-8.5 |
+| `ne_110m_coastline.geojson` | Natural Earth 110m coastlines for polar map outlines |
+| `global_anomalies.json` | Global mean annual anomalies (supporting / legacy) |
+| `summary.json` | End-century global summary metadata |
+| `model_endcentury_anomalies.csv` | Multi-model end-century global anomalies |
+
+## Source NetCDF (local preprocessing only)
+
+`canesm5_tas_annual.nc` — CanESM5 `r1i1p1f1`, annual mean near-surface air temperature (`tas`) in °C, experiments `historical` / `ssp126` / `ssp245` / `ssp585`, years 1850–2100, native `gn` grid (64×128).
+
+Do not rely on uploading this ~33 MB file to Git for the live site; regenerate the JSON extracts instead.
+
+## Preprocessing
+
+```bash
+pip install xarray netCDF4 h5netcdf numpy
+python scripts/preprocess_arctic_tas.py
+```
+
+Methodology:
+
 - Source CMIP6 near-surface temperature (`tas`) for CanESM5 r1i1p1f1, historical and SSP1-2.6 / SSP2-4.5 / SSP5-8.5.
-- Convert temperatures from Kelvin to Celsius **before** anomaly calculation if needed (the anomaly difference is numerically identical in K and °C).
-- Use consistent 1995–2014 baseline, region definitions, area/latitude weighting and temporal averaging.
-- Clearly document whether any number is annual, five-year, 10-year, or 2081–2100 average.
-- Document how threshold crossings are defined (e.g. first 10-year mean above +3°C).
-- Confirm scenario values and figure readings from the original analysis scripts; do not rely on manual transcription alone.
-- Do not upload enormous climate binary data files to Git. Keep only lightweight browser-ready JSON/CSV extracts and processing instructions.
+- Values in the NetCDF are already annual means in °C (not Kelvin).
+- Anomalies = each year’s grid cell minus the 1995–2014 historical climatological mean at that cell.
+- Map extract: latitudes ≥ 60°N (geographic context).
+- Arctic regional average: latitudes ≥ 66.5°N, area-weighted by Δ(sin φ).
+- Years: 2015–2100 (annual). Missing cells are exported as `null`.
+- Fixed color domain is written into `arctic_tas_grid.json` metadata from the observed anomaly distribution.
+
+Validated 2081–2100 Arctic means (≈ proposal figures): SSP1-2.6 ~6.2°C, SSP2-4.5 ~9.2°C, SSP5-8.5 ~14.3°C.
 
 Data source: https://console.cloud.google.com/storage/browser/cmip6

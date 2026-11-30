@@ -3,3 +3,41 @@
 .guess-hit{cursor:ns-resize;touch-action:none;pointer-events:all}
 #guessPlot.dragging,#guessPlot.dragging .guess-hit{cursor:grabbing}
 .guess-hit:hover+#guessDot,#guessPlot.dragging #guessDot{filter:brightness(1.08)}.howto{position:sticky;top:74px;z-index:20;background:#f9f7edee;backdrop-filter:blur(6px);padding:10px 0;margin-top:16px}.soon{display:inline-block;margin-left:6px;padding:3px 10px;border-radius:20px;background:#ffdb97;color:#233f4f;font-size:.75rem;font-weight:900;letter-spacing:.05em;vertical-align:middle}.plan{padding-left:20px;margin:14px 0;color:#2d5261;line-height:1.5}.plan li{margin-bottom:10px}.plan b{color:#126b92}.callout{margin-top:14px;padding:14px 16px;border-radius:16px;background:#fff6e3;border:1px solid #ffdb97;color:#3d4f58;font-size:.92rem}
+/* Chapter 02 — Arctic Time Machine */
+.polarWrap{position:relative;width:100%;aspect-ratio:1/1;max-width:620px;margin:0 auto}
+.polarWrap canvas,.polarWrap .polarOverlay{position:absolute;inset:0;width:100%;height:100%;display:block}
+.polarOverlay{z-index:2;pointer-events:none}
+.polarWrap{cursor:crosshair}
+.polarStatus{position:absolute;inset:18% 12%;z-index:3;display:flex;align-items:center;justify-content:center;text-align:center;padding:18px;border-radius:20px;background:#0a2033dd;color:#dff6ff;font-weight:800;font-size:.95rem;line-height:1.4;pointer-events:none}
+.polarStatus[hidden]{display:none!important}
+.polarStatus.error{background:#3a1520ee;color:#ffd5d5}
+.mapLegend{margin-top:14px;padding:0 8px 4px;color:#c5e4ee}
+.legendTitle{font-size:.78rem;font-weight:800;letter-spacing:.04em;margin-bottom:8px;color:#9ec9d6}
+.legendBarWrap{border-radius:6px;overflow:hidden;border:1px solid #ffffff33;line-height:0}
+.legendBarWrap canvas{width:100%;height:14px;display:block}
+.legendTicks{display:flex;justify-content:space-between;font-size:.75rem;font-weight:800;color:#9ec9d6;margin-top:6px}
+.yearLabelRow{display:flex;justify-content:space-between;font-size:.75rem;font-weight:800;color:#4d7e89;margin-top:4px}
+.decadeTicks{display:flex;justify-content:space-between;font-size:.72rem;font-weight:700;color:#6a909c;margin-top:4px}
+.scenarioExplain{font-size:.88rem;color:#2d5261;margin:10px 0 0;line-height:1.45}
+.locationBar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:16px;padding:12px 14px;border-radius:16px;background:#e8f6fa;border:1px solid #c5e4eb}
+.btn.compact{padding:8px 12px;font-size:.78rem;box-shadow:none}
+.btn.ghost.compact{border:1px solid #18445b44;color:#1f5467;background:#fff}
+.btn[hidden],button[hidden]{display:none!important}
+.tmChartPanel{margin-top:28px;background:#fff;color:var(--text);border-radius:26px;padding:20px 20px 14px;box-shadow:var(--shadow);border:1px solid #ffffff22}
+.tmChartPanel svg{width:100%;display:block}
+.tmChartKey{display:flex;flex-wrap:wrap;gap:12px 18px;margin-top:8px;font-size:.8rem;font-weight:800;color:#4d6b78}
+.tmKeyItem{display:inline-flex;align-items:center;gap:7px;opacity:.55}
+.tmKeyItem.active{opacity:1}
+.tmKeyItem i{width:12px;height:12px;border-radius:50%;display:inline-block}
+.tmKeyItem i.dash{width:16px;height:0;border-radius:0;border-top:2px dashed #5d7a88}
+.methodsNote{margin-top:18px;font-size:.78rem;color:#8eb4c2;max-width:920px;line-height:1.5}
+.methodsNote code{font-size:.85em;background:#ffffff14;padding:1px 5px;border-radius:4px}
+.tipWide{max-width:280px;line-height:1.45}
+.tipWide b{display:block;margin-bottom:4px}
+.mapPanel{position:relative}
+.mapstory .mapControls .warning{color:#5a7884}
+@media(max-width:800px){
+  .mapstory .year{font-size:3.2rem}
+  .tmChartPanel{padding:14px}
+  .locationBar{flex-direction:column;align-items:flex-start}
+}

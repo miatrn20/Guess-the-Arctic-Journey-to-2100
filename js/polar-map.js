@@ -1,0 +1,492 @@
+/**
+ * Chapter 02 — Arctic polar temperature map (D3 + Canvas).
+ */
+(function (global) {
+  const SIZE = 620;
+  const CX = 310;
+  const CY = 310;
+  const RADIUS = 280;
+
+  let grid = null;
+  let coast = null;
+  let projected = null;
+  let proj = null;
+  let colorFor = () => '#7a8f9a';
+  let rafPending = false;
+  let tip = null;
+
+  function fmtLat(lat) {
+    return `${Math.abs(lat).toFixed(1)}° ${lat >= 0 ? 'N' : 'S'}`;
+  }
+  function fmtLon(lon) {
+    const a = Math.abs(lon);
+    if (lon < 0) return `${a.toFixed(1)}° W`;
+    if (lon > 0) return `${a.toFixed(1)}° E`;
+    return `${a.toFixed(1)}°`;
+  }
+  function fmtAnom(v) {
+    if (v == null || Number.isNaN(v)) return '—';
+    const sign = v > 0 ? '+' : '';
+    return `${sign}${Number(v).toFixed(1)}°C`;
+  }
+
+  function makeColorFn(domain) {
+    const [lo, mid, hi] = domain;
+    // Piecewise diverging: blue ← off-white → deep red, fixed domain
+    const scale = d3
+      .scaleLinear()
+      .domain([lo, mid, hi])
+      .range(['#2166ac', '#f7f4ef', '#b2182b'])
+      .interpolate(d3.interpolateRgb)
+      .clamp(true);
+    return (v) => {
+      if (v == null || Number.isNaN(Number(v))) return '#6e8490';
+      return scale(Number(v));
+    };
+  }
+
+  function makeProjection() {
+    const p = d3.geoAzimuthalEquidistant().rotate([0, -90]).precision(0.25);
+    // Polar cap from the North Pole out to 60°N (30° angular radius)
+    const cap60 = d3.geoCircle().center([0, 90]).radius(30).precision(0.5)();
+    p.fitExtent(
+      [
+        [CX - RADIUS, CY - RADIUS],
+        [CX + RADIUS, CY + RADIUS],
+      ],
+      cap60
+    );
+    p.clipAngle(30.5);
+    p.clipExtent([
+      [CX - RADIUS - 1, CY - RADIUS - 1],
+      [CX + RADIUS + 1, CY + RADIUS + 1],
+    ]);
+    return p;
+  }
+
+  function clampLon(lon) {
+    return Math.max(-180, Math.min(180, lon));
+  }
+
+  /** Project a lon/lat quad to screen-space rings (split if it crosses the antimeridian). */
+  function projectQuad(cell) {
+    let { lat0, lat1, lon0, lon1 } = cell;
+    lon0 = clampLon(lon0);
+    lon1 = clampLon(lon1);
+    if (lon1 <= lon0) return [];
+
+    const densify = (a, b, n) => {
+      const out = [];
+      for (let s = 0; s <= n; s++) {
+        const t = s / n;
+        out.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]);
+      }
+      return out;
+    };
+
+    const buildRing = (lo0, lo1) => {
+      const geo = [];
+      densify([lo0, lat0], [lo1, lat0], 3).forEach((p, i) => {
+        if (i || !geo.length) geo.push(p);
+        else geo.push(p);
+      });
+      densify([lo1, lat0], [lo1, lat1], 3)
+        .slice(1)
+        .forEach((p) => geo.push(p));
+      densify([lo1, lat1], [lo0, lat1], 3)
+        .slice(1)
+        .forEach((p) => geo.push(p));
+      densify([lo0, lat1], [lo0, lat0], 3)
+        .slice(1, -1)
+        .forEach((p) => geo.push(p));
+
+      const screen = [];
+      for (const [lo, la] of geo) {
+        const xy = proj([lo, la]);
+        if (!xy || Number.isNaN(xy[0]) || Number.isNaN(xy[1])) return null;
+        screen.push(xy);
+      }
+      if (screen.length < 3) return null;
+      return screen;
+    };
+
+    // Clamp edges into [-180, 180]; cells that straddled ±180 lose a thin sliver
+    const rings = [];
+    if (lon1 > lon0) {
+      const ring = buildRing(lon0, lon1);
+      if (ring) rings.push(ring);
+    }
+    return rings;
+  }
+
+  function precomputeGeometry() {
+    const path = d3.geoPath(proj);
+    projected = grid.cells.map((cell, cellIndex) => {
+      const rings = projectQuad(cell);
+      let path2d = null;
+      if (rings.length && typeof Path2D !== 'undefined') {
+        path2d = new Path2D();
+        for (const ring of rings) {
+          path2d.moveTo(ring[0][0], ring[0][1]);
+          for (let i = 1; i < ring.length; i++) path2d.lineTo(ring[i][0], ring[i][1]);
+          path2d.closePath();
+        }
+      }
+      // SVG outline path for highlight (first ring only is enough)
+      let d = null;
+      if (rings[0]) {
+        d =
+          'M' +
+          rings[0].map((p) => `${p[0].toFixed(2)},${p[1].toFixed(2)}`).join('L') +
+          'Z';
+      }
+      const centroid = proj([cell.lon, Math.min(cell.lat, 89.5)]) || [CX, CY];
+      return { d, path2d, rings, centroid, cell, cellIndex, path };
+    });
+  }
+
+  function drawLegend() {
+    const c = document.getElementById('legendCanvas');
+    if (!c || !grid) return;
+    const ctx = c.getContext('2d');
+    const w = c.width;
+    const h = c.height;
+    const [lo, , hi] = grid.meta.colorDomain;
+    for (let x = 0; x < w; x++) {
+      const v = lo + ((hi - lo) * x) / Math.max(1, w - 1);
+      ctx.fillStyle = colorFor(v);
+      ctx.fillRect(x, 0, 1, h);
+    }
+    const ticks = document.getElementById('legendTicks');
+    if (ticks) {
+      ticks.innerHTML = [lo, 0, hi]
+        .map((v) => `<span>${v > 0 ? '+' : ''}${v}°</span>`)
+        .join('');
+    }
+    document.getElementById('mapLegend')?.removeAttribute('aria-hidden');
+  }
+
+  function yearIndex(year) {
+    return year - grid.years[0];
+  }
+
+  function cellValue(exp, year, cellIndex) {
+    const row = grid.values[exp][yearIndex(year)];
+    return row ? row[cellIndex] : null;
+  }
+
+  function arcticMean(exp, year) {
+    if (grid.arcticMean && grid.arcticMean[exp]) {
+      return grid.arcticMean[exp][yearIndex(year)];
+    }
+    return null;
+  }
+
+  function paintTemperature() {
+    const c = document.getElementById('polarCanvas');
+    if (!c || !projected || !grid) return;
+    const dpr = window.devicePixelRatio || 1;
+    if (c.width !== Math.round(SIZE * dpr)) {
+      c.width = Math.round(SIZE * dpr);
+      c.height = Math.round(SIZE * dpr);
+      c.style.width = '100%';
+      c.style.height = 'auto';
+      c.style.aspectRatio = '1 / 1';
+    }
+    const ctx = c.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, SIZE, SIZE);
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(CX, CY, RADIUS, 0, Math.PI * 2);
+    ctx.clip();
+    ctx.fillStyle = '#0c2436';
+    ctx.fillRect(0, 0, SIZE, SIZE);
+
+    const st = ArcticState.getState();
+    const row = grid.values[st.scenario.experiment][yearIndex(st.selectedYear)];
+    for (let i = 0; i < projected.length; i++) {
+      const p = projected[i];
+      if (!p.path2d) continue;
+      ctx.fillStyle = colorFor(row[i]);
+      ctx.fill(p.path2d);
+    }
+    ctx.restore();
+  }
+
+  function schedulePaint() {
+    if (rafPending) return;
+    rafPending = true;
+    requestAnimationFrame(() => {
+      rafPending = false;
+      paintTemperature();
+      updateHighlight();
+    });
+  }
+
+  function drawCoastAndGraticule() {
+    const path = d3.geoPath(proj);
+    const grat = d3
+      .geoGraticule()
+      .extent([
+        [-180, 60],
+        [180, 90],
+      ])
+      .step([30, 10]);
+
+    d3.select('#polarGraticule')
+      .selectAll('path')
+      .data([grat()])
+      .join('path')
+      .attr('d', path)
+      .attr('fill', 'none')
+      .attr('stroke', '#d7f4ff')
+      .attr('stroke-opacity', 0.28)
+      .attr('stroke-width', 1)
+      .attr('pointer-events', 'none');
+
+    const features = (coast.features || []).filter((f) => {
+      let keep = false;
+      const walk = (c) => {
+        if (typeof c[0] === 'number') {
+          if (c[1] >= 55) keep = true;
+        } else c.forEach(walk);
+      };
+      walk(f.geometry.coordinates);
+      return keep;
+    });
+
+    d3.select('#polarCoast')
+      .selectAll('path')
+      .data(features)
+      .join('path')
+      .attr('d', path)
+      .attr('fill', 'none')
+      .attr('stroke', '#071824')
+      .attr('stroke-opacity', 0.6)
+      .attr('stroke-width', 1.15)
+      .attr('pointer-events', 'none');
+  }
+
+  function findCellAt(mx, my) {
+    if (!proj || !projected) return null;
+    if (Math.hypot(mx - CX, my - CY) > RADIUS) return null;
+    const inv = proj.invert([mx, my]);
+    if (!inv) return null;
+    let [lon, lat] = inv;
+    if (lat < 60) return null;
+    while (lon < -180) lon += 360;
+    while (lon >= 180) lon -= 360;
+    for (const p of projected) {
+      const c = p.cell;
+      if (lat >= c.lat0 && lat < c.lat1 && lon >= c.lon0 && lon < c.lon1) return p;
+    }
+    // Poleward-most cells: lat1 may be 90
+    for (const p of projected) {
+      const c = p.cell;
+      if (lat >= c.lat0 && lat <= c.lat1 && lon >= c.lon0 && lon <= c.lon1) return p;
+    }
+    return null;
+  }
+
+  function updateHighlight() {
+    if (!projected) return;
+    const st = ArcticState.getState();
+    const items = [];
+    if (st.hoveredLocation) items.push({ loc: st.hoveredLocation, kind: 'hover' });
+    if (st.selectedLocation) items.push({ loc: st.selectedLocation, kind: 'select' });
+
+    d3.select('#polarHighlight')
+      .selectAll('path')
+      .data(items, (d) => d.kind + '-' + d.loc.cellIndex)
+      .join('path')
+      .attr('d', (d) => (projected[d.loc.cellIndex] ? projected[d.loc.cellIndex].d : null))
+      .attr('fill', 'none')
+      .attr('stroke', (d) => (d.kind === 'select' ? '#ffd88f' : '#ffffff'))
+      .attr('stroke-width', (d) => (d.kind === 'select' ? 2.8 : 1.6))
+      .attr('stroke-opacity', 0.95)
+      .attr('pointer-events', 'none');
+  }
+
+  function positionTip(ev) {
+    if (!tip) return;
+    const pad = 14;
+    const tw = tip.node().offsetWidth || 240;
+    const th = tip.node().offsetHeight || 130;
+    let x = ev.clientX + pad;
+    let y = ev.clientY + pad;
+    if (x + tw > window.innerWidth - 8) x = ev.clientX - tw - pad;
+    if (y + th > window.innerHeight - 8) y = ev.clientY - th - pad;
+    tip.style('left', `${Math.max(8, x)}px`).style('top', `${Math.max(8, y)}px`);
+  }
+
+  function showTip(ev, p) {
+    const st = ArcticState.getState();
+    const exp = st.scenario.experiment;
+    tip
+      .style('opacity', 1)
+      .html(
+        `<b>Arctic temperature anomaly</b><br>` +
+          `Location: ${fmtLat(p.cell.lat)}, ${fmtLon(p.cell.lon)}<br>` +
+          `Year: ${st.selectedYear}<br>` +
+          `Scenario: ${st.scenario.label.split('·')[0].trim()}<br>` +
+          `Local warming: ${fmtAnom(cellValue(exp, st.selectedYear, p.cellIndex))}<br>` +
+          `Arctic average: ${fmtAnom(arcticMean(exp, st.selectedYear))}`
+      );
+    positionTip(ev);
+  }
+
+  function hideTip() {
+    if (tip) tip.style('opacity', 0);
+  }
+
+  function eventToMapXY(ev) {
+    const svg = document.getElementById('polarOverlay');
+    const rect = svg.getBoundingClientRect();
+    return {
+      mx: ((ev.clientX - rect.left) / rect.width) * SIZE,
+      my: ((ev.clientY - rect.top) / rect.height) * SIZE,
+    };
+  }
+
+  function bindPointer() {
+    const wrap = document.getElementById('polarWrap');
+    if (!wrap) return;
+    wrap.addEventListener('pointermove', (ev) => {
+      const { mx, my } = eventToMapXY(ev);
+      const hit = findCellAt(mx, my);
+      if (!hit) {
+        ArcticState.setHoveredLocation(null);
+        hideTip();
+        return;
+      }
+      ArcticState.setHoveredLocation({
+        i: hit.cell.i,
+        j: hit.cell.j,
+        lat: hit.cell.lat,
+        lon: hit.cell.lon,
+        cellIndex: hit.cellIndex,
+      });
+      showTip(ev, hit);
+    });
+    wrap.addEventListener('pointerleave', () => {
+      ArcticState.setHoveredLocation(null);
+      hideTip();
+    });
+    wrap.addEventListener('click', (ev) => {
+      const { mx, my } = eventToMapXY(ev);
+      const hit = findCellAt(mx, my);
+      if (!hit) return;
+      ArcticState.setSelectedLocation({
+        i: hit.cell.i,
+        j: hit.cell.j,
+        lat: hit.cell.lat,
+        lon: hit.cell.lon,
+        cellIndex: hit.cellIndex,
+      });
+    });
+  }
+
+  function setStatus(msg, isError) {
+    const el = document.getElementById('polarStatus');
+    if (!el) return;
+    if (!msg) {
+      el.hidden = true;
+      el.textContent = '';
+      return;
+    }
+    el.hidden = false;
+    el.textContent = msg;
+    el.classList.toggle('error', !!isError);
+  }
+
+  function updateChrome() {
+    const st = ArcticState.getState();
+    const yearLabel = document.getElementById('yearLabel');
+    const yearRange = document.getElementById('yearRange');
+    if (yearLabel) yearLabel.textContent = st.selectedYear;
+    if (yearRange && +yearRange.value !== st.selectedYear) yearRange.value = st.selectedYear;
+
+    document.querySelectorAll('#tmScenarios [data-scenario]').forEach((b) => {
+      b.classList.toggle('active', b.dataset.scenario === st.selectedScenario);
+    });
+    const explain = document.getElementById('scenarioExplain');
+    if (explain) explain.textContent = st.scenario.plain;
+
+    const locLabel = document.getElementById('locationLabel');
+    const clearBtn = document.getElementById('clearLocation');
+    if (st.selectedLocation) {
+      if (locLabel) {
+        locLabel.textContent = `Pinned: ${fmtLat(st.selectedLocation.lat)}, ${fmtLon(st.selectedLocation.lon)}`;
+      }
+      if (clearBtn) clearBtn.hidden = false;
+    } else {
+      if (locLabel) locLabel.textContent = 'Showing Arctic-wide average (≥66.5°N)';
+      if (clearBtn) clearBtn.hidden = true;
+    }
+  }
+
+  async function init() {
+    tip = d3.select('body').append('div').attr('class', 'tip tipWide');
+    setStatus('Loading Arctic temperature data…');
+
+    try {
+      const [gridRes, meanRes, coastRes] = await Promise.all([
+        fetch('data/arctic_tas_grid.json'),
+        fetch('data/arctic_mean_timeseries.json'),
+        fetch('data/ne_110m_coastline.geojson'),
+      ]);
+      if (!gridRes.ok) throw new Error(`Grid data HTTP ${gridRes.status}`);
+      if (!meanRes.ok) throw new Error(`Mean series HTTP ${meanRes.status}`);
+      if (!coastRes.ok) throw new Error(`Coastline HTTP ${coastRes.status}`);
+      grid = await gridRes.json();
+      const means = await meanRes.json();
+      coast = await coastRes.json();
+      grid.arcticMean = means.arcticMean;
+    } catch (err) {
+      console.error(err);
+      setStatus(
+        'Could not load Arctic climate data. Use a local server (not file://) and check the data/ folder.',
+        true
+      );
+      return;
+    }
+
+    colorFor = makeColorFn(grid.meta.colorDomain);
+    proj = makeProjection();
+    precomputeGeometry();
+    drawCoastAndGraticule();
+    drawLegend();
+    bindPointer();
+    setStatus(null);
+    schedulePaint();
+    updateChrome();
+
+    ArcticState.subscribe((_st, changed) => {
+      updateChrome();
+      if (changed.year || changed.scenario) schedulePaint();
+      if (changed.hover || changed.location) updateHighlight();
+    });
+
+    const yearRange = document.getElementById('yearRange');
+    if (yearRange) {
+      yearRange.addEventListener('input', (e) => ArcticState.setYear(e.target.value));
+    }
+    document.querySelectorAll('#tmScenarios [data-scenario]').forEach((btn) => {
+      btn.addEventListener('click', () => ArcticState.setScenario(btn.dataset.scenario));
+    });
+    document.getElementById('clearLocation')?.addEventListener('click', () => {
+      ArcticState.clearSelectedLocation();
+    });
+  }
+
+  global.PolarMap = {
+    init,
+    getGrid: () => grid,
+    cellValue,
+    arcticMean,
+    fmtAnom,
+    fmtLat,
+    fmtLon,
+  };
+})(window);
