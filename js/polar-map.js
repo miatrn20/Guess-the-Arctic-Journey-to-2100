@@ -426,58 +426,70 @@
     }
   }
 
+  /** Resolve data URLs from this script's directory so GitHub project Pages paths work. */
+  function assetUrl(relPath) {
+    const script = document.querySelector('script[src*="polar-map.js"]');
+    if (script && script.src) {
+      return new URL('../' + relPath.replace(/^\//, ''), script.src).href;
+    }
+    const base = document.querySelector('base')?.href || document.baseURI;
+    return new URL(relPath, base).href;
+  }
+
   async function init() {
     tip = d3.select('body').append('div').attr('class', 'tip tipWide');
     setStatus('Loading Arctic temperature data…');
 
     try {
       const [gridRes, meanRes, coastRes] = await Promise.all([
-        fetch('data/arctic_tas_grid.json'),
-        fetch('data/arctic_mean_timeseries.json'),
-        fetch('data/ne_110m_coastline.geojson'),
+        fetch(assetUrl('data/arctic_tas_grid.json')),
+        fetch(assetUrl('data/arctic_mean_timeseries.json')),
+        fetch(assetUrl('data/ne_110m_coastline.geojson')),
       ]);
-      if (!gridRes.ok) throw new Error(`Grid data HTTP ${gridRes.status}`);
-      if (!meanRes.ok) throw new Error(`Mean series HTTP ${meanRes.status}`);
-      if (!coastRes.ok) throw new Error(`Coastline HTTP ${coastRes.status}`);
+      if (!gridRes.ok) throw new Error(`Grid data HTTP ${gridRes.status} (${gridRes.url})`);
+      if (!meanRes.ok) throw new Error(`Mean series HTTP ${meanRes.status} (${meanRes.url})`);
+      if (!coastRes.ok) throw new Error(`Coastline HTTP ${coastRes.status} (${coastRes.url})`);
+      setStatus('Building polar map…');
+      // Let the status text paint before heavy CPU work
+      await new Promise((r) => requestAnimationFrame(() => r()));
       grid = await gridRes.json();
       const means = await meanRes.json();
       coast = await coastRes.json();
       grid.arcticMean = means.arcticMean;
+
+      colorFor = makeColorFn(grid.meta.colorDomain);
+      proj = makeProjection();
+      precomputeGeometry();
+      drawCoastAndGraticule();
+      drawLegend();
+      bindPointer();
+      setStatus(null);
+      schedulePaint();
+      updateChrome();
+
+      ArcticState.subscribe((_st, changed) => {
+        updateChrome();
+        if (changed.year || changed.scenario) schedulePaint();
+        if (changed.hover || changed.location) updateHighlight();
+      });
+
+      const yearRange = document.getElementById('yearRange');
+      if (yearRange) {
+        yearRange.addEventListener('input', (e) => ArcticState.setYear(e.target.value));
+      }
+      document.querySelectorAll('#tmScenarios [data-scenario]').forEach((btn) => {
+        btn.addEventListener('click', () => ArcticState.setScenario(btn.dataset.scenario));
+      });
+      document.getElementById('clearLocation')?.addEventListener('click', () => {
+        ArcticState.clearSelectedLocation();
+      });
     } catch (err) {
       console.error(err);
       setStatus(
-        'Could not load Arctic climate data. Use a local server (not file://) and check the data/ folder.',
+        'Could not load Arctic climate data. Hard-refresh the page, or check the browser console for details.',
         true
       );
-      return;
     }
-
-    colorFor = makeColorFn(grid.meta.colorDomain);
-    proj = makeProjection();
-    precomputeGeometry();
-    drawCoastAndGraticule();
-    drawLegend();
-    bindPointer();
-    setStatus(null);
-    schedulePaint();
-    updateChrome();
-
-    ArcticState.subscribe((_st, changed) => {
-      updateChrome();
-      if (changed.year || changed.scenario) schedulePaint();
-      if (changed.hover || changed.location) updateHighlight();
-    });
-
-    const yearRange = document.getElementById('yearRange');
-    if (yearRange) {
-      yearRange.addEventListener('input', (e) => ArcticState.setYear(e.target.value));
-    }
-    document.querySelectorAll('#tmScenarios [data-scenario]').forEach((btn) => {
-      btn.addEventListener('click', () => ArcticState.setScenario(btn.dataset.scenario));
-    });
-    document.getElementById('clearLocation')?.addEventListener('click', () => {
-      ArcticState.clearSelectedLocation();
-    });
   }
 
   global.PolarMap = {

@@ -239,16 +239,40 @@
     }
   }
 
+  function assetUrl(relPath) {
+    const script = document.querySelector('script[src*="time-chart.js"]');
+    if (script && script.src) {
+      return new URL('../' + relPath.replace(/^\//, ''), script.src).href;
+    }
+    const base = document.querySelector('base')?.href || document.baseURI;
+    return new URL(relPath, base).href;
+  }
+
   async function init() {
     tip = d3.select('body').append('div').attr('class', 'tip tipWide');
     try {
-      const [meanRes, gridRes] = await Promise.all([
-        fetch('data/arctic_mean_timeseries.json'),
-        fetch('data/arctic_tas_grid.json'),
-      ]);
-      if (!meanRes.ok || !gridRes.ok) throw new Error('chart data missing');
-      means = await meanRes.json();
-      grid = await gridRes.json();
+      // Prefer grid already loaded by PolarMap to avoid a second ~2MB download
+      let wait = 0;
+      while ((!PolarMap.getGrid || !PolarMap.getGrid()) && wait < 100) {
+        await new Promise((r) => setTimeout(r, 50));
+        wait += 1;
+      }
+      if (PolarMap.getGrid && PolarMap.getGrid()) {
+        grid = PolarMap.getGrid();
+        means = {
+          years: grid.years,
+          arcticMean: grid.arcticMean,
+        };
+      } else {
+        const [meanRes, gridRes] = await Promise.all([
+          fetch(assetUrl('data/arctic_mean_timeseries.json')),
+          fetch(assetUrl('data/arctic_tas_grid.json')),
+        ]);
+        if (!meanRes.ok || !gridRes.ok) throw new Error('chart data missing');
+        means = await meanRes.json();
+        grid = await gridRes.json();
+      }
+      if (!means || !means.arcticMean) throw new Error('Arctic mean series missing');
       ready = true;
       render();
       ArcticState.subscribe((_st, changed) => {
