@@ -7,9 +7,9 @@
   let tip = null;
   let ready = false;
 
-  const margin = { top: 18, right: 22, bottom: 36, left: 48 };
-  const W = 700;
-  const H = 260;
+  const margin = { top: 22, right: 66, bottom: 34, left: 48 };
+  const W = 580;
+  const H = 230;
   const innerW = W - margin.left - margin.right;
   const innerH = H - margin.top - margin.bottom;
 
@@ -55,25 +55,35 @@
     if (svg.empty()) return;
     const st = ArcticState.getState();
 
+    const meta = (grid && grid.meta) || {};
+    const arcticLat = meta.arctic_lat_min ?? 66.5;
+    const baseline = (meta.baseline || '1995-2014').replace('-', '–');
+
     let seriesMap;
     let title;
     let sub;
     if (st.selectedLocation) {
       seriesMap = seriesForLocation(st.selectedLocation.cellIndex);
       title = `Local warming · ${PolarMap.fmtLat(st.selectedLocation.lat)}, ${PolarMap.fmtLon(st.selectedLocation.lon)}`;
-      sub = 'Grid-cell anomaly · °C above 1995–2014 (all scenarios)';
+      sub = `Grid-cell anomaly · °C above ${baseline} (all scenarios)`;
     } else {
       seriesMap = arcticSeries();
       title = 'Arctic average warming';
-      sub = 'Latitude-weighted mean north of 66.5°N · °C above 1995–2014';
+      sub = `Latitude-weighted mean north of ${arcticLat}°N · °C above ${baseline}`;
     }
     const titleEl = document.getElementById('tmChartTitle');
     const subEl = document.getElementById('tmChartSub');
     if (titleEl) titleEl.textContent = title;
     if (subEl) subEl.textContent = sub;
 
-    const x = d3.scaleLinear().domain([2015, 2100]).range([0, innerW]);
+    const [yearMin, yearMax] = d3.extent(means.years);
+    const x = d3.scaleLinear().domain([yearMin, yearMax]).range([0, innerW]);
     const y = d3.scaleLinear().domain(yDomain(seriesMap)).nice().range([innerH, 0]);
+    const xTicks = [
+      yearMin,
+      ...d3.ticks(yearMin, yearMax, 4).filter((yr) => yr > yearMin + 6 && yr < yearMax - 6),
+      yearMax,
+    ];
 
     svg.selectAll('*').remove();
     const g = svg.append('g').attr('transform', `translate(${margin.left},${margin.top})`);
@@ -95,15 +105,10 @@
 
     g.append('g')
       .attr('transform', `translate(0,${innerH})`)
-      .call(
-        d3
-          .axisBottom(x)
-          .tickValues([2015, 2030, 2050, 2070, 2100])
-          .tickFormat(d3.format('d'))
-      )
+      .call(d3.axisBottom(x).tickValues(xTicks).tickFormat(d3.format('d')))
       .call((sel) => {
         sel.select('.domain').attr('stroke', '#9bb4bf');
-        sel.selectAll('text').attr('fill', '#6a8793').attr('font-size', 13).attr('font-weight', 700);
+        sel.selectAll('text').attr('fill', '#516f7c').attr('font-size', 14).attr('font-weight', 700);
         sel.selectAll('line').attr('stroke', '#9bb4bf');
       });
 
@@ -116,7 +121,7 @@
       )
       .call((sel) => {
         sel.select('.domain').remove();
-        sel.selectAll('text').attr('fill', '#6a8793').attr('font-size', 13).attr('font-weight', 700);
+        sel.selectAll('text').attr('fill', '#516f7c').attr('font-size', 14).attr('font-weight', 700);
         sel.selectAll('line').attr('stroke', 'none');
       });
 
@@ -127,17 +132,62 @@
       .y((d) => y(d.value));
 
     const order = ['low', 'mid', 'high'];
+    const endLabels = [];
     order.forEach((key) => {
       const sc = ArcticState.SCENARIOS[key];
       const exp = sc.experiment;
       const active = key === st.selectedScenario;
+      const series = seriesMap[exp];
       g.append('path')
-        .datum(seriesMap[exp])
+        .datum(series)
         .attr('fill', 'none')
         .attr('stroke', sc.color)
         .attr('stroke-width', active ? 3.4 : 2)
-        .attr('stroke-opacity', active ? 1 : 0.35)
+        .attr('stroke-opacity', active ? 1 : 0.38)
         .attr('d', line);
+
+      const lastPt = [...series].reverse().find((d) => d.value != null);
+      if (lastPt) {
+        endLabels.push({
+          key,
+          label: sc.short,
+          color: sc.color,
+          active,
+          y: y(lastPt.value),
+        });
+      }
+    });
+
+    // Direct right-end line labels with simple collision spacing
+    endLabels.sort((a, b) => a.y - b.y);
+    const minGap = 16;
+    for (let i = 1; i < endLabels.length; i++) {
+      if (endLabels[i].y - endLabels[i - 1].y < minGap) {
+        endLabels[i].y = endLabels[i - 1].y + minGap;
+      }
+    }
+    if (endLabels.length && endLabels[endLabels.length - 1].y > innerH - 6) {
+      endLabels[endLabels.length - 1].y = innerH - 6;
+      for (let i = endLabels.length - 2; i >= 0; i--) {
+        if (endLabels[i + 1].y - endLabels[i].y < minGap) {
+          endLabels[i].y = endLabels[i + 1].y - minGap;
+        }
+      }
+    }
+    endLabels.forEach((d) => {
+      g.append('text')
+        .attr('x', innerW + 10)
+        .attr('y', Math.max(8, d.y))
+        .attr('dominant-baseline', 'central')
+        .attr('fill', d.color)
+        .attr('font-size', 14)
+        .attr('font-weight', d.active ? 900 : 800)
+        .attr('opacity', d.active ? 1 : 0.72)
+        .attr('stroke', '#ffffff')
+        .attr('stroke-width', 3)
+        .attr('stroke-linejoin', 'round')
+        .style('paint-order', 'stroke fill')
+        .text(d.label);
     });
 
     // Reference Arctic mean (dashed) when a location is selected
@@ -167,20 +217,38 @@
     const activeExp = st.scenario.experiment;
     const pt = seriesMap[activeExp].find((d) => d.year === year);
     if (pt && pt.value != null) {
+      const cx = x(year);
+      const cy = y(pt.value);
       g.append('circle')
-        .attr('cx', x(year))
-        .attr('cy', y(pt.value))
+        .attr('cx', cx)
+        .attr('cy', cy)
         .attr('r', 6)
         .attr('fill', st.scenario.color)
         .attr('stroke', '#fff')
         .attr('stroke-width', 2.5);
-      g.append('text')
-        .attr('x', x(year) + 10)
-        .attr('y', y(pt.value) - 10)
+
+      const nearRight = cx > innerW - 82;
+      const nearTop = cy < 26;
+      const lx = nearRight ? cx - 10 : cx + 10;
+      const ly = nearTop ? cy + 20 : cy - 12;
+
+      const badge = g.append('g').attr('pointer-events', 'none');
+      const bg = badge.append('rect').attr('rx', 6).attr('fill', '#ffffff').attr('fill-opacity', 0.94);
+      const lbl = badge
+        .append('text')
+        .attr('x', lx)
+        .attr('y', ly)
+        .attr('text-anchor', nearRight ? 'end' : 'start')
         .attr('fill', st.scenario.color)
-        .attr('font-size', 14)
+        .attr('font-size', 14.5)
         .attr('font-weight', 900)
+        .attr('stroke', '#ffffff')
+        .attr('stroke-width', 4.5)
+        .attr('stroke-linejoin', 'round')
+        .style('paint-order', 'stroke fill')
         .text(PolarMap.fmtAnom(pt.value));
+      const bb = lbl.node().getBBox();
+      bg.attr('x', bb.x - 5).attr('y', bb.y - 2).attr('width', bb.width + 10).attr('height', bb.height + 4);
     }
 
     // Interaction overlay
@@ -194,7 +262,7 @@
     overlay
       .on('mousemove', (ev) => {
         const [px] = d3.pointer(ev);
-        const yr = Math.max(2015, Math.min(2100, Math.round(x.invert(px))));
+        const yr = Math.max(yearMin, Math.min(yearMax, Math.round(x.invert(px))));
         const vals = order.map((key) => {
           const sc = ArcticState.SCENARIOS[key];
           const row = seriesMap[sc.experiment].find((d) => d.year === yr);
@@ -218,7 +286,7 @@
       .on('mouseleave', () => tip.style('opacity', 0))
       .on('click', (ev) => {
         const [px] = d3.pointer(ev);
-        const yr = Math.max(2015, Math.min(2100, Math.round(x.invert(px))));
+        const yr = Math.max(yearMin, Math.min(yearMax, Math.round(x.invert(px))));
         ArcticState.setYear(yr);
       });
 

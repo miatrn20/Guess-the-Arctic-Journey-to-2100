@@ -1,10 +1,22 @@
+/*
+ * TODO: Replace remaining hardcoded summary numbers with values computed from data/:
+ *  1. DATA (lines below): 2081–2100 Arctic (a) and global (g) anomaly averages for low/mid/high
+ *     -> compute from data/arctic_mean_timeseries.json and data/global_anomalies.json (or summary.json).
+ *  2. crossing (lines below): 10-year running-mean +3°C crossing years per region and scenario
+ *     -> recompute from source regional CSV/JSON series.
+ *  3. index.html Chapter 3 callout: hardcoded "3.9× → 2.5×" and "4.6°C to 8.6°C" copy
+ *     -> compute dynamically from DATA.
+ *  4. index.html Chapter 1/2 initial HTML fallback numbers (+8.0°C, +14.3°C, 2050, 2015–2100, 66.5°N, 60°N)
+ *     -> hydrate initial defaults from loaded metadata/state.
+ */
 const DATA = {
   low: { label: 'SSP1-2.6 · Low emissions', a: 6.2, g: 1.6, color: '#208ed1' },
   mid: { label: 'SSP2-4.5 · Middle emissions', a: 9.2, g: 2.9, color: '#ee8a48' },
   high: { label: 'SSP5-8.5 · High emissions', a: 14.3, g: 5.7, color: '#ce4a6e' },
 };
 
-let guess = 8;
+const DEFAULT_GUESS = 8;
+let guess = DEFAULT_GUESS;
 let shown = false;
 const $ = (s) => document.querySelector(s);
 const $$ = (s) => [...document.querySelectorAll(s)];
@@ -119,6 +131,7 @@ function renderGuess() {
     $('#revealLine').style.display = 'none';
     $('#revealLabel').style.display = 'none';
   }
+  renderTakeaway();
 }
 
 const svgNS = 'http://www.w3.org/2000/svg';
@@ -300,6 +313,58 @@ function renderRace() {
   d3.select('#raceSubtitle').text(DATA[scenario].label);
 }
 
+function renderTakeaway() {
+  const scenario = scenarioKey();
+  const d = DATA[scenario];
+  const sc = ArcticState.SCENARIOS[scenario];
+  if (!d || !sc) return;
+
+  const [scCode, scName] = sc.label.split(' · ');
+  const scenarioDesc = scName ? `${scCode}, ${scName.toLowerCase()}` : sc.label;
+
+  const modelValue = $('#takeawayModelValue');
+  const guessDetail = $('#takeawayGuessDetail');
+  const multValue = $('#takeawayMultValue');
+  const multDetail = $('#takeawayMultDetail');
+  const crossValue = $('#takeawayCrossValue');
+  const crossDetail = $('#takeawayCrossDetail');
+
+  if (modelValue) {
+    modelValue.textContent = `+${d.a.toFixed(1)}°C`;
+  }
+  if (guessDetail) {
+    const delta = Math.abs(d.a - guess);
+    guessDetail.textContent =
+      delta < 0.05
+        ? `You guessed +${guess.toFixed(1)}°C, matching the model's Arctic warming under ${scenarioDesc}.`
+        : `You guessed +${guess.toFixed(1)}°C, ${delta.toFixed(1)}°C ${guess < d.a ? 'below' : 'above'} the model's Arctic warming under ${scenarioDesc}.`;
+  }
+
+  const ratio = (d.a / d.g).toFixed(1);
+  const gap = (d.a - d.g).toFixed(1);
+  if (multValue) multValue.textContent = `${ratio}× faster`;
+  if (multDetail) {
+    multDetail.textContent = `+${d.a.toFixed(1)}°C in the Arctic vs. +${d.g.toFixed(1)}°C globally, a gap of ${gap}°C by 2081–2100.`;
+  }
+
+  const arcticIdx = regions.indexOf('Arctic');
+  const globalIdx = regions.indexOf('Global');
+  const arcticYear = arcticIdx >= 0 ? crossing[scenario][arcticIdx] : null;
+  const globalYear = globalIdx >= 0 ? crossing[scenario][globalIdx] : null;
+  if (crossValue) {
+    crossValue.textContent = arcticYear ? String(arcticYear) : 'Not by 2100';
+  }
+  if (crossDetail) {
+    const arcticClause = arcticYear
+      ? `Under ${scenarioDesc}, the Arctic reaches +3°C in ${arcticYear}`
+      : `Under ${scenarioDesc}, the Arctic stays below +3°C through 2100`;
+    const globalClause = globalYear
+      ? `while the global average crosses in ${globalYear}.`
+      : 'while the global average stays below +3°C through 2100.';
+    crossDetail.textContent = `${arcticClause}, ${globalClause}`;
+  }
+}
+
 ArcticState.subscribe((_st, changed) => {
   if (changed.scenario) {
     shown = false;
@@ -308,6 +373,7 @@ ArcticState.subscribe((_st, changed) => {
     syncScenarioButtons();
     renderGuess();
     renderRace();
+    renderTakeaway();
   }
 });
 
@@ -328,9 +394,67 @@ addEventListener('resize', onScroll);
 syncScenarioButtons();
 renderGuess();
 renderRace();
+renderTakeaway();
 onScroll();
 setStep(1);
+
+const restartBtn = $('#restartBtn');
+if (restartBtn) {
+  restartBtn.addEventListener('click', (e) => {
+    e.preventDefault();
+    guess = DEFAULT_GUESS;
+    shown = false;
+    step = 1;
+    $('#guessPlot')?.classList.remove('used');
+    $('#result')?.classList.remove('show');
+    const revealBtn = $('#revealBtn');
+    if (revealBtn) revealBtn.textContent = 'Reveal the future ↗';
+    renderGuess();
+    renderRace();
+    renderTakeaway();
+    setStep(1);
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' });
+  });
+}
 
 // Chapter 02 visualizations
 PolarMap.init();
 TimeChart.init();
+
+// Scroll-over sticky offset helper (keeps tall pinned sections fully scrollable)
+(function initStickyOffsets() {
+  const pinned = ['#start', '#race'].map((s) => $(s)).filter(Boolean);
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  function syncStickyTop() {
+    const reduce = reducedMotion.matches;
+    pinned.forEach((el) => {
+      if (reduce) {
+        el.style.removeProperty('--sticky-top');
+      } else {
+        const top = Math.min(0, window.innerHeight - el.offsetHeight);
+        el.style.setProperty('--sticky-top', `${top}px`);
+      }
+    });
+  }
+
+  syncStickyTop();
+  addEventListener('resize', syncStickyTop, { passive: true });
+  if (typeof ResizeObserver === 'function') {
+    const ro = new ResizeObserver(syncStickyTop);
+    pinned.forEach((el) => ro.observe(el));
+  }
+  reducedMotion.addEventListener?.('change', syncStickyTop);
+
+  const brandLink = $('a[href="#start"]');
+  if (brandLink) {
+    brandLink.addEventListener('click', (e) => {
+      e.preventDefault();
+      window.scrollTo({
+        top: 0,
+        behavior: reducedMotion.matches ? 'auto' : 'smooth',
+      });
+    });
+  }
+})();

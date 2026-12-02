@@ -5,7 +5,8 @@
   const SIZE = 620;
   const CX = 310;
   const CY = 310;
-  const RADIUS = 280;
+  const RADIUS = 266;
+  const PLAY_STEP_MS = 150;
 
   let grid = null;
   let coast = null;
@@ -14,6 +15,16 @@
   let colorFor = () => '#7a8f9a';
   let rafPending = false;
   let tip = null;
+  let playTimer = null;
+  let autoStepping = false;
+
+  function mapLatMin() {
+    return grid?.meta?.map_lat_min ?? 60;
+  }
+
+  function arcticLatMin() {
+    return grid?.meta?.arctic_lat_min ?? 66.5;
+  }
 
   function fmtLat(lat) {
     return `${Math.abs(lat).toFixed(1)}° ${lat >= 0 ? 'N' : 'S'}`;
@@ -46,17 +57,18 @@
   }
 
   function makeProjection() {
+    const capRadius = 90 - mapLatMin();
     const p = d3.geoAzimuthalEquidistant().rotate([0, -90]).precision(0.25);
-    // Polar cap from the North Pole out to 60°N (30° angular radius)
-    const cap60 = d3.geoCircle().center([0, 90]).radius(30).precision(0.5)();
+    // Polar cap from the North Pole out to mapLatMin()
+    const cap = d3.geoCircle().center([0, 90]).radius(capRadius).precision(0.5)();
     p.fitExtent(
       [
         [CX - RADIUS, CY - RADIUS],
         [CX + RADIUS, CY + RADIUS],
       ],
-      cap60
+      cap
     );
-    p.clipAngle(30.5);
+    p.clipAngle(capRadius + 0.5);
     p.clipExtent([
       [CX - RADIUS - 1, CY - RADIUS - 1],
       [CX + RADIUS + 1, CY + RADIUS + 1],
@@ -64,15 +76,9 @@
     return p;
   }
 
-  function clampLon(lon) {
-    return Math.max(-180, Math.min(180, lon));
-  }
-
-  /** Project a lon/lat quad to screen-space rings (split if it crosses the antimeridian). */
+  /** Project a lon/lat quad to screen-space rings without clipping across ±180°. */
   function projectQuad(cell) {
-    let { lat0, lat1, lon0, lon1 } = cell;
-    lon0 = clampLon(lon0);
-    lon1 = clampLon(lon1);
+    const { lat0, lat1, lon0, lon1 } = cell;
     if (lon1 <= lon0) return [];
 
     const densify = (a, b, n) => {
@@ -86,10 +92,7 @@
 
     const buildRing = (lo0, lo1) => {
       const geo = [];
-      densify([lo0, lat0], [lo1, lat0], 3).forEach((p, i) => {
-        if (i || !geo.length) geo.push(p);
-        else geo.push(p);
-      });
+      densify([lo0, lat0], [lo1, lat0], 3).forEach((p) => geo.push(p));
       densify([lo1, lat0], [lo1, lat1], 3)
         .slice(1)
         .forEach((p) => geo.push(p));
@@ -110,13 +113,8 @@
       return screen;
     };
 
-    // Clamp edges into [-180, 180]; cells that straddled ±180 lose a thin sliver
-    const rings = [];
-    if (lon1 > lon0) {
-      const ring = buildRing(lon0, lon1);
-      if (ring) rings.push(ring);
-    }
-    return rings;
+    const ring = buildRing(lon0, lon1);
+    return ring ? [ring] : [];
   }
 
   function precomputeGeometry() {
@@ -151,16 +149,29 @@
     const ctx = c.getContext('2d');
     const w = c.width;
     const h = c.height;
-    const [lo, , hi] = grid.meta.colorDomain;
+    const [lo, mid, hi] = grid.meta.colorDomain;
+    const span = hi - lo || 1;
     for (let x = 0; x < w; x++) {
-      const v = lo + ((hi - lo) * x) / Math.max(1, w - 1);
+      const v = lo + (span * x) / Math.max(1, w - 1);
       ctx.fillStyle = colorFor(v);
       ctx.fillRect(x, 0, 1, h);
     }
     const ticks = document.getElementById('legendTicks');
     if (ticks) {
-      ticks.innerHTML = [lo, 0, hi]
-        .map((v) => `<span>${v > 0 ? '+' : ''}${v}°</span>`)
+      const interior = d3
+        .ticks(lo, hi, 5)
+        .filter((v) => (v - lo) / span > 0.12 && (hi - v) / span > 0.12);
+      if ((mid - lo) / span > 0.08 && (hi - mid) / span > 0.08 && !interior.includes(mid)) {
+        interior.push(mid);
+      }
+      const values = [lo, ...interior, hi].sort((a, b) => a - b);
+      ticks.innerHTML = values
+        .map((v, idx) => {
+          const pct = ((v - lo) / span) * 100;
+          const label = `${v > 0 ? '+' : ''}${v}°`;
+          const edgeClass = idx === 0 ? ' tick-start' : idx === values.length - 1 ? ' tick-end' : '';
+          return `<span class="legendTick${edgeClass}" style="left:${pct.toFixed(2)}%">${label}</span>`;
+        })
         .join('');
     }
     document.getElementById('mapLegend')?.removeAttribute('aria-hidden');
@@ -208,8 +219,12 @@
     for (let i = 0; i < projected.length; i++) {
       const p = projected[i];
       if (!p.path2d) continue;
-      ctx.fillStyle = colorFor(row[i]);
+      const fill = colorFor(row[i]);
+      ctx.fillStyle = fill;
       ctx.fill(p.path2d);
+      ctx.strokeStyle = fill;
+      ctx.lineWidth = 0.75;
+      ctx.stroke(p.path2d);
     }
     ctx.restore();
   }
@@ -226,10 +241,20 @@
 
   function drawCoastAndGraticule() {
     const path = d3.geoPath(proj);
+    const mapLat = mapLatMin();
+    const arcticLat = arcticLatMin();
+
+    const rim = document.getElementById('polarRim');
+    if (rim) {
+      rim.setAttribute('cx', CX);
+      rim.setAttribute('cy', CY);
+      rim.setAttribute('r', RADIUS);
+    }
+
     const grat = d3
       .geoGraticule()
       .extent([
-        [-180, 60],
+        [-180, mapLat],
         [180, 90],
       ])
       .step([30, 10]);
@@ -240,16 +265,16 @@
       .join('path')
       .attr('d', path)
       .attr('fill', 'none')
-      .attr('stroke', '#d7f4ff')
-      .attr('stroke-opacity', 0.28)
-      .attr('stroke-width', 1)
+      .attr('stroke', '#ffffff')
+      .attr('stroke-opacity', 0.16)
+      .attr('stroke-width', 0.8)
       .attr('pointer-events', 'none');
 
     const features = (coast.features || []).filter((f) => {
       let keep = false;
       const walk = (c) => {
         if (typeof c[0] === 'number') {
-          if (c[1] >= 55) keep = true;
+          if (c[1] >= mapLat - 5) keep = true;
         } else c.forEach(walk);
       };
       walk(f.geometry.coordinates);
@@ -266,6 +291,47 @@
       .attr('stroke-opacity', 0.6)
       .attr('stroke-width', 1.15)
       .attr('pointer-events', 'none');
+
+    const arcticCircleGeo = d3
+      .geoCircle()
+      .center([0, 90])
+      .radius(90 - arcticLat)
+      .precision(0.5)();
+    const acGroup = d3.select('#polarArcticCircle');
+    acGroup.selectAll('*').remove();
+    acGroup
+      .append('path')
+      .datum(arcticCircleGeo)
+      .attr('d', path)
+      .attr('fill', 'none')
+      .attr('stroke', '#071824')
+      .attr('stroke-opacity', 0.5)
+      .attr('stroke-width', 3.4)
+      .attr('stroke-linecap', 'round')
+      .attr('stroke-dasharray', '1.5 5.5')
+      .attr('pointer-events', 'none');
+    acGroup
+      .append('path')
+      .datum(arcticCircleGeo)
+      .attr('d', path)
+      .attr('fill', 'none')
+      .attr('stroke', '#ffe0ab')
+      .attr('stroke-opacity', 0.96)
+      .attr('stroke-width', 2)
+      .attr('stroke-linecap', 'round')
+      .attr('stroke-dasharray', '1.5 5.5')
+      .attr('pointer-events', 'none');
+
+    const caption = document.getElementById('polarCaption');
+    if (caption) {
+      caption.textContent = `Dotted line: ${arcticLat}°N Arctic Circle (Arctic average) · Rim: ${mapLat}°N`;
+    }
+  }
+
+  function lonMatches(c, lon, inclusive) {
+    return [lon, lon - 360, lon + 360].some((cand) =>
+      inclusive ? cand >= c.lon0 && cand <= c.lon1 : cand >= c.lon0 && cand < c.lon1
+    );
   }
 
   function findCellAt(mx, my) {
@@ -274,17 +340,17 @@
     const inv = proj.invert([mx, my]);
     if (!inv) return null;
     let [lon, lat] = inv;
-    if (lat < 60) return null;
+    if (lat < mapLatMin()) return null;
     while (lon < -180) lon += 360;
     while (lon >= 180) lon -= 360;
     for (const p of projected) {
       const c = p.cell;
-      if (lat >= c.lat0 && lat < c.lat1 && lon >= c.lon0 && lon < c.lon1) return p;
+      if (lat >= c.lat0 && lat < c.lat1 && lonMatches(c, lon, false)) return p;
     }
     // Poleward-most cells: lat1 may be 90
     for (const p of projected) {
       const c = p.cell;
-      if (lat >= c.lat0 && lat <= c.lat1 && lon >= c.lon0 && lon <= c.lon1) return p;
+      if (lat >= c.lat0 && lat <= c.lat1 && lonMatches(c, lon, true)) return p;
     }
     return null;
   }
@@ -327,11 +393,11 @@
       .style('opacity', 1)
       .html(
         `<b>Arctic temperature anomaly</b><br>` +
-          `Location: ${fmtLat(p.cell.lat)}, ${fmtLon(p.cell.lon)}<br>` +
-          `Year: ${st.selectedYear}<br>` +
-          `Scenario: ${st.scenario.label.split('·')[0].trim()}<br>` +
-          `Local warming: ${fmtAnom(cellValue(exp, st.selectedYear, p.cellIndex))}<br>` +
-          `Arctic average: ${fmtAnom(arcticMean(exp, st.selectedYear))}`
+        `Location: ${fmtLat(p.cell.lat)}, ${fmtLon(p.cell.lon)}<br>` +
+        `Year: ${st.selectedYear}<br>` +
+        `Scenario: ${st.scenario.label.split('·')[0].trim()}<br>` +
+        `Local warming: ${fmtAnom(cellValue(exp, st.selectedYear, p.cellIndex))}<br>` +
+        `Arctic average: ${fmtAnom(arcticMean(exp, st.selectedYear))}`
       );
     positionTip(ev);
   }
@@ -400,6 +466,52 @@
     el.classList.toggle('error', !!isError);
   }
 
+  function syncPlayButton() {
+    const btn = document.getElementById('yearPlayBtn');
+    if (!btn) return;
+    const playing = !!playTimer;
+    btn.textContent = playing ? '⏸ Pause' : '▶ Play';
+    btn.setAttribute('aria-pressed', playing ? 'true' : 'false');
+    btn.setAttribute('aria-label', playing ? 'Pause year animation' : 'Play year animation');
+    btn.classList.toggle('playing', playing);
+  }
+
+  function stopPlay() {
+    if (!playTimer) return;
+    clearInterval(playTimer);
+    playTimer = null;
+    syncPlayButton();
+  }
+
+  function startPlay() {
+    if (playTimer) return;
+    const initial = ArcticState.getState();
+    if (initial.selectedYear >= initial.yearMax) {
+      autoStepping = true;
+      ArcticState.setYear(initial.yearMin);
+      autoStepping = false;
+    }
+    playTimer = setInterval(() => {
+      const cur = ArcticState.getState();
+      if (cur.selectedYear >= cur.yearMax) {
+        stopPlay();
+        return;
+      }
+      autoStepping = true;
+      ArcticState.setYear(cur.selectedYear + 1);
+      autoStepping = false;
+      if (ArcticState.getState().selectedYear >= cur.yearMax) {
+        stopPlay();
+      }
+    }, PLAY_STEP_MS);
+    syncPlayButton();
+  }
+
+  function togglePlay() {
+    if (playTimer) stopPlay();
+    else startPlay();
+  }
+
   function updateChrome() {
     const st = ArcticState.getState();
     const yearLabel = document.getElementById('yearLabel');
@@ -421,7 +533,7 @@
       }
       if (clearBtn) clearBtn.hidden = false;
     } else {
-      if (locLabel) locLabel.textContent = 'Showing Arctic-wide average (≥66.5°N)';
+      if (locLabel) locLabel.textContent = `Showing Arctic-wide average (≥${arcticLatMin()}°N)`;
       if (clearBtn) clearBtn.hidden = true;
     }
   }
@@ -468,6 +580,7 @@
       updateChrome();
 
       ArcticState.subscribe((_st, changed) => {
+        if (changed.year && !autoStepping && playTimer) stopPlay();
         updateChrome();
         if (changed.year || changed.scenario) schedulePaint();
         if (changed.hover || changed.location) updateHighlight();
@@ -475,8 +588,13 @@
 
       const yearRange = document.getElementById('yearRange');
       if (yearRange) {
-        yearRange.addEventListener('input', (e) => ArcticState.setYear(e.target.value));
+        yearRange.addEventListener('input', (e) => {
+          stopPlay();
+          ArcticState.setYear(e.target.value);
+        });
       }
+      document.getElementById('yearPlayBtn')?.addEventListener('click', togglePlay);
+      syncPlayButton();
       document.querySelectorAll('#tmScenarios [data-scenario]').forEach((btn) => {
         btn.addEventListener('click', () => ArcticState.setScenario(btn.dataset.scenario));
       });
