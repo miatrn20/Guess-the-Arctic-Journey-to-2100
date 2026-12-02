@@ -319,14 +319,15 @@
   async function init() {
     tip = d3.select('body').append('div').attr('class', 'tip tipWide');
     try {
-      // Prefer grid already loaded by PolarMap to avoid a second ~2MB download
-      let wait = 0;
-      while ((!PolarMap.getGrid || !PolarMap.getGrid()) && wait < 100) {
-        await new Promise((r) => setTimeout(r, 50));
-        wait += 1;
+      // Reuse grid + means loaded by PolarMap to avoid a second ~2MB download
+      let loadedGrid = null;
+      if (PolarMap.whenReady) {
+        loadedGrid = await PolarMap.whenReady();
+      } else if (PolarMap.getGrid && PolarMap.getGrid() && PolarMap.getGrid().arcticMean) {
+        loadedGrid = PolarMap.getGrid();
       }
-      if (PolarMap.getGrid && PolarMap.getGrid()) {
-        grid = PolarMap.getGrid();
+      if (loadedGrid && loadedGrid.arcticMean) {
+        grid = loadedGrid;
         means = {
           years: grid.years,
           arcticMean: grid.arcticMean,

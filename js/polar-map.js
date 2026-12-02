@@ -17,6 +17,10 @@
   let tip = null;
   let playTimer = null;
   let autoStepping = false;
+  let resolveReady = null;
+  const readyPromise = new Promise((resolve) => {
+    resolveReady = resolve;
+  });
 
   function mapLatMin() {
     return grid?.meta?.map_lat_min ?? 60;
@@ -196,10 +200,12 @@
   function paintTemperature() {
     const c = document.getElementById('polarCanvas');
     if (!c || !projected || !grid) return;
-    const dpr = window.devicePixelRatio || 1;
-    if (c.width !== Math.round(SIZE * dpr)) {
-      c.width = Math.round(SIZE * dpr);
-      c.height = Math.round(SIZE * dpr);
+    const displayScale = Math.max(1, (c.clientWidth || SIZE) / SIZE);
+    const dpr = (window.devicePixelRatio || 1) * displayScale;
+    const targetPx = Math.round(SIZE * dpr);
+    if (c.width !== targetPx) {
+      c.width = targetPx;
+      c.height = targetPx;
       c.style.width = '100%';
       c.style.height = 'auto';
       c.style.aspectRatio = '1 / 1';
@@ -564,10 +570,15 @@
       setStatus('Building polar map…');
       // Let the status text paint before heavy CPU work
       await new Promise((r) => requestAnimationFrame(() => r()));
-      grid = await gridRes.json();
-      const means = await meanRes.json();
-      coast = await coastRes.json();
-      grid.arcticMean = means.arcticMean;
+      const [gridData, means, coastData] = await Promise.all([
+        gridRes.json(),
+        meanRes.json(),
+        coastRes.json(),
+      ]);
+      gridData.arcticMean = means.arcticMean;
+      grid = gridData;
+      coast = coastData;
+      if (resolveReady) resolveReady(grid);
 
       colorFor = makeColorFn(grid.meta.colorDomain);
       proj = makeProjection();
@@ -603,6 +614,7 @@
       });
     } catch (err) {
       console.error(err);
+      if (resolveReady) resolveReady(null);
       setStatus(
         'Could not load Arctic climate data. Hard-refresh the page, or check the browser console for details.',
         true
@@ -612,6 +624,7 @@
 
   global.PolarMap = {
     init,
+    whenReady: () => readyPromise,
     getGrid: () => grid,
     cellValue,
     arcticMean,
