@@ -23,6 +23,9 @@ function chooseScenario(s) {
 function syncScenarioButtons() {
   const s = scenarioKey();
   $$('[data-scenario]').forEach((b) => b.classList.toggle('active', b.dataset.scenario === s));
+  const note = document.getElementById('ch1ScenarioExplain');
+  const sc = ArcticState.SCENARIOS[s];
+  if (note && sc) note.textContent = `${sc.plain} (${sc.label.split(' ·')[0]})`;
 }
 
 $$('[data-scenario]').forEach((b) =>
