@@ -330,7 +330,8 @@ main {
 }
 
 .lead {
-  max-width: 620px;
+  max-width: 680px;
+  text-wrap: pretty;
   font-size: 1.03rem;
   color: #4f6c79;
   margin: 0
@@ -1539,5 +1540,98 @@ button[hidden] {
 
   .nav {
     padding: 13px 16px
+  }
+}
+
+/* Polish: nicer line breaks for headlines */
+h1,
+h2 {
+  text-wrap: balance
+}
+
+#ch1ScenarioExplain {
+  margin-top: 12px;
+  min-height: 2.8em
+}
+
+/* Side table of contents: jump between chapters */
+.sideToc {
+  position: fixed;
+  right: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px 6px;
+  border-radius: 999px;
+  background: rgba(16, 40, 63, .55);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  box-shadow: 0 6px 24px #03152530
+}
+
+.sideToc a {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  text-decoration: none
+}
+
+.sideToc i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, .5);
+  transition: transform .2s, background .2s
+}
+
+.sideToc a:hover i,
+.sideToc a:focus-visible i {
+  background: #fff;
+  transform: scale(1.25)
+}
+
+.sideToc a.active i {
+  background: var(--ice);
+  transform: scale(1.4);
+  box-shadow: 0 0 0 3px rgba(128, 222, 235, .25)
+}
+
+.sideToc .tocLabel {
+  position: absolute;
+  right: 32px;
+  white-space: nowrap;
+  padding: 5px 10px;
+  border-radius: 8px;
+  background: var(--night);
+  color: #fff;
+  font-size: .78rem;
+  font-weight: 700;
+  letter-spacing: .02em;
+  opacity: 0;
+  transform: translateX(6px);
+  pointer-events: none;
+  transition: opacity .15s, transform .15s
+}
+
+.sideToc a:hover .tocLabel,
+.sideToc a:focus-visible .tocLabel {
+  opacity: 1;
+  transform: none
+}
+
+.sideToc a:focus-visible {
+  outline: 2px solid var(--ice);
+  outline-offset: 2px;
+  border-radius: 50%
+}
+
+@media (max-width: 960px) {
+  .sideToc {
+    display: none
   }
 }

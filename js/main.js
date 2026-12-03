@@ -23,6 +23,9 @@ function chooseScenario(s) {
 function syncScenarioButtons() {
   const s = scenarioKey();
   $$('[data-scenario]').forEach((b) => b.classList.toggle('active', b.dataset.scenario === s));
+  const note = document.getElementById('ch1ScenarioExplain');
+  const sc = ArcticState.SCENARIOS[s];
+  if (note && sc) note.textContent = `${sc.plain} (${sc.label.split(' ·')[0]})`;
 }
 
 $$('[data-scenario]').forEach((b) =>
@@ -506,6 +509,12 @@ function onScroll() {
     if (s.getBoundingClientRect().top < innerHeight * 0.5) current = s;
   });
   $('#navChapter').textContent = current.dataset.chapter;
+  $$('#sideToc a').forEach((a) => {
+    const on = a.dataset.target === current.id;
+    a.classList.toggle('active', on);
+    if (on) a.setAttribute('aria-current', 'true');
+    else a.removeAttribute('aria-current');
+  });
 }
 addEventListener('scroll', onScroll, { passive: true });
 addEventListener('resize', onScroll);

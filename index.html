@@ -15,6 +15,14 @@
         id="navChapter">INTRO</span></div>
   </header>
   <div class="progress" id="progress"></div>
+  <nav class="sideToc" id="sideToc" aria-label="Chapters">
+    <a href="#start" data-target="start"><span class="tocLabel">Intro</span><i></i></a>
+    <a href="#guess" data-target="guess"><span class="tocLabel">01 · Your guess</span><i></i></a>
+    <a href="#comparison" data-target="comparison"><span class="tocLabel">02 · Arctic vs. planet</span><i></i></a>
+    <a href="#timemachine" data-target="timemachine"><span class="tocLabel">03 · Time machine</span><i></i></a>
+    <a href="#race" data-target="race"><span class="tocLabel">04 · The +3°C milestone</span><i></i></a>
+    <a href="#ending" data-target="ending"><span class="tocLabel">Summary</span><i></i></a>
+  </nav>
   <main>
     <div class="scroll-stage">
       <section class="section hero" id="start" data-chapter="INTRO">
@@ -48,7 +56,7 @@
           <div class="chapterHeader">
             <div class="chapterline">CHAPTER 01 · TEST YOUR INTUITION</div>
             <h2>How hot will the Arctic get by 2100?</h2>
-            <p class="lead">Predict Arctic warming (≥66.5°N) relative to 1995–2014, then compare with CanESM5.</p>
+            <p class="lead">Predict Arctic warming (≥66.5°N) relative to 1995–2014, then compare with a real climate model (CanESM5).</p>
           </div>
           <ol class="howto" id="howto">
             <li data-step="1"><b>1</b> Drag dot or slider</li>
@@ -90,6 +98,7 @@
                 <div class="sidetop">Emissions scenario</div>
                 <div class="seg" id="scenarios" style="margin-top:10px"><button data-scenario="low">Low</button><button
                     data-scenario="mid">Middle</button><button class="active" data-scenario="high">High</button></div>
+                <p class="scenarioExplain" id="ch1ScenarioExplain" aria-live="polite"></p>
               </div>
               <div>
                 <div class="eyebrow" style="color:#4d7e89">YOUR ESTIMATE</div>
