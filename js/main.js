@@ -509,6 +509,12 @@ function onScroll() {
     if (s.getBoundingClientRect().top < innerHeight * 0.5) current = s;
   });
   $('#navChapter').textContent = current.dataset.chapter;
+  $$('#sideToc a').forEach((a) => {
+    const on = a.dataset.target === current.id;
+    a.classList.toggle('active', on);
+    if (on) a.setAttribute('aria-current', 'true');
+    else a.removeAttribute('aria-current');
+  });
 }
 addEventListener('scroll', onScroll, { passive: true });
 addEventListener('resize', onScroll);
