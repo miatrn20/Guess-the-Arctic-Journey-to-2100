@@ -272,9 +272,9 @@
           .style('opacity', 1)
           .html(
             `<b>${yr}</b><br>` +
-              vals
-                .map((v) => `<span style="color:${v.color}">●</span> ${v.label}: ${PolarMap.fmtAnom(v.value)}`)
-                .join('<br>')
+            vals
+              .map((v) => `<span style="color:${v.color}">●</span> ${v.label}: ${PolarMap.fmtAnom(v.value)}`)
+              .join('<br>')
           );
         const pad = 12;
         let left = ev.clientX + pad;
