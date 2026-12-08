@@ -6,7 +6,9 @@ An immersive, interactive climate-storytelling website where readers guess how m
 
 ## Current status
 
-Chapter 02 **Arctic Time Machine** is implemented: a real CanESM5 polar anomaly map, year slider (2015–2100), scenario controls, hover/selection tooltips, and a linked line chart. Other chapters remain at prototype fidelity (guess reveal uses end-century averages; race chart uses proposal crossing years).
+Final site is live: guess-the-warming reveal, Arctic-vs-global dumbbell, Arctic Time Machine (CanESM5 polar map + linked chart), +3°C race milestones, and a closing takeaway. Arctic and global end-century values / crossing years hydrate from exported JSON; midlatitude and tropic race years follow the project proposal analysis (disclosed in-site).
+
+Public site: https://miatrn20.github.io/Guess-the-Arctic-Journey-to-2100/
 
 ## How to run locally
 
@@ -40,14 +42,14 @@ Guess-the-Arctic-Journey-to-2100/   (site files live at repo root for GitHub Pag
 └── README.md
 ```
 
-## Planned visualizations
+## Visualizations
 
-| Component | Current prototype | Planned real implementation |
-|---|---|---|
-| Guess the warming | End-of-century slider/drag guess + reveal | D3 freehand trajectory & actual time-series comparison |
-| Arctic time machine | D3 polar heatmap + linked chart (CanESM5 tas anomalies) | Polish + optional ensemble comparison |
-| Regional discovery | Description selector and end-period comparison | Linked regional time-series charts with shared hover |
-| Race to +3°C | Scenario-switched milestone plot | Verified year-to-threshold definitions and explanatory tooltips |
+| Component | What it does |
+|---|---|
+| Guess the warming | Drag/slider guess for 2100, then reveal vs CanESM5 2081–2100 mean |
+| Arctic vs. planet | Dumbbell chart of global vs Arctic end-century warming by scenario |
+| Arctic Time Machine | Polar anomaly map (2015–2100) with Play, scenario switch, and linked cell trajectories |
+| Race to +3°C | First year each region’s 10-year mean exceeds +3°C |
 
 ## Data and model
 

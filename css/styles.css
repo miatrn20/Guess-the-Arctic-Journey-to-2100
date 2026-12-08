@@ -1166,7 +1166,15 @@ button[hidden] {
 
 .endingLead {
   max-width: 660px;
-  margin: 0 auto 24px
+  margin: 0 auto 16px
+}
+
+.endingWhy {
+  max-width: 720px;
+  margin: 0 auto 24px;
+  font-size: 1.02rem;
+  color: #d0e9ee;
+  line-height: 1.55
 }
 
 .takeawayGrid {
@@ -1452,8 +1460,7 @@ button[hidden] {
 
 @media (prefers-reduced-motion: no-preference) {
 
-  #start,
-  #race {
+  #start {
     position: sticky;
     top: var(--sticky-top, 0px)
   }
@@ -1479,8 +1486,7 @@ button[hidden] {
     transition-duration: .01ms !important
   }
 
-  #start,
-  #race {
+  #start {
     position: relative;
     top: auto
   }
@@ -1490,7 +1496,87 @@ button[hidden] {
   }
 }
 
+/* Side table of contents: jump between chapters */
+.sideToc {
+  position: fixed;
+  right: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px 6px;
+  border-radius: 999px;
+  background: rgba(16, 40, 63, .55);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  box-shadow: 0 6px 24px #03152530
+}
+
+.sideToc a {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  text-decoration: none
+}
+
+.sideToc i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, .5);
+  transition: transform .2s, background .2s
+}
+
+.sideToc a:hover i,
+.sideToc a:focus-visible i {
+  background: #fff;
+  transform: scale(1.25)
+}
+
+.sideToc a.active i {
+  background: var(--ice);
+  transform: scale(1.4);
+  box-shadow: 0 0 0 3px rgba(128, 222, 235, .25)
+}
+
+.sideToc .tocLabel {
+  position: absolute;
+  right: 32px;
+  white-space: nowrap;
+  padding: 5px 10px;
+  border-radius: 8px;
+  background: var(--night);
+  color: #fff;
+  font-size: .78rem;
+  font-weight: 700;
+  letter-spacing: .02em;
+  opacity: 0;
+  transform: translateX(6px);
+  pointer-events: none;
+  transition: opacity .15s, transform .15s
+}
+
+.sideToc a:hover .tocLabel,
+.sideToc a:focus-visible .tocLabel {
+  opacity: 1;
+  transform: none
+}
+
+.sideToc a:focus-visible {
+  outline: 2px solid var(--ice);
+  outline-offset: 2px;
+  border-radius: 50%
+}
+
 @media (max-width: 960px) {
+
+  .sideToc {
+    display: none
+  }
 
   .mapstory .mapGrid,
   .splitBand {

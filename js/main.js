@@ -8,7 +8,7 @@ const DEFAULT_GUESS = 8;
 let guess = DEFAULT_GUESS;
 let shown = false;
 let hasGuessed = false;
-let hasPickedScenario = false;
+let hasPickedScenario = true; // default High is already selected in UI/state
 const $ = (s) => document.querySelector(s);
 const $$ = (s) => [...document.querySelectorAll(s)];
 
@@ -74,7 +74,7 @@ function syncHowto() {
       ? 'Ready — click Reveal'
       : !hasGuessed
       ? 'Step 1: drag the dot or slider'
-      : 'Step 2: pick Low, Middle, or High';
+      : 'Step 2: confirm or change Low / Middle / High';
   }
 }
 
@@ -535,7 +535,7 @@ if (restartBtn) {
     guess = DEFAULT_GUESS;
     shown = false;
     hasGuessed = false;
-    hasPickedScenario = false;
+    hasPickedScenario = true; // keep default High selected
     $('#guessPlot')?.classList.remove('used');
     $('#result')?.classList.remove('show');
     const revealBtn = $('#revealBtn');
@@ -555,7 +555,7 @@ TimeChart.init();
 
 // Scroll-over sticky offset helper (keeps tall pinned sections fully scrollable)
 (function initStickyOffsets() {
-  const pinned = ['#start', '#race'].map((s) => $(s)).filter(Boolean);
+  const pinned = ['#start'].map((s) => $(s)).filter(Boolean);
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
   function syncStickyTop() {
