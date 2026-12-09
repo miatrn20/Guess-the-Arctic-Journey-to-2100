@@ -36,7 +36,7 @@
   const state = {
     selectedYear: 2050,
     selectedScenario: 'high',
-    selectedLocation: null, // { i, j, lat, lon } or null
+    selectedLocation: null, // { i, j, lat, lon, cellIndex, name? } or null
     hoveredLocation: null,
   };
 
@@ -93,7 +93,7 @@
         loc.j === state.selectedLocation.j);
     if (same && !(opts && opts.force)) return;
     state.selectedLocation = loc
-      ? { i: loc.i, j: loc.j, lat: loc.lat, lon: loc.lon, cellIndex: loc.cellIndex }
+      ? { i: loc.i, j: loc.j, lat: loc.lat, lon: loc.lon, cellIndex: loc.cellIndex, name: loc.name || null }
       : null;
     notify({ location: true });
   }

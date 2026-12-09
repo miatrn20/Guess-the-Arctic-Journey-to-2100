@@ -64,7 +64,8 @@
     let sub;
     if (st.selectedLocation) {
       seriesMap = seriesForLocation(st.selectedLocation.cellIndex);
-      title = `Local warming · ${PolarMap.fmtLat(st.selectedLocation.lat)}, ${PolarMap.fmtLon(st.selectedLocation.lon)}`;
+      const place = st.selectedLocation.name ? `${st.selectedLocation.name} warming` : 'Local warming';
+      title = `${place} · ${PolarMap.fmtLat(st.selectedLocation.lat)}, ${PolarMap.fmtLon(st.selectedLocation.lon)}`;
       sub = `Grid-cell anomaly · °C above ${baseline} (all scenarios)`;
     } else {
       seriesMap = arcticSeries();

@@ -231,6 +231,7 @@
                 <g id="polarGraticule"></g>
                 <g id="polarCoast"></g>
                 <g id="polarArcticCircle"></g>
+                <g id="polarLabels"></g>
                 <g id="polarHighlight"></g>
                 <circle id="polarRim" cx="310" cy="310" r="266" fill="none" stroke="#b8ffff" stroke-width="2.5" />
                 <text x="310" y="24" text-anchor="middle" fill="#b8eaf2" font-size="18" font-weight="800">NORTH POLE ·
@@ -276,6 +277,16 @@
                 <button type="button" data-scenario="high" class="active">High</button>
               </div>
               <p class="scenarioExplain" id="scenarioExplain">Fossil-fuel intensive — emissions keep rising.</p>
+              <div class="locationExplorer">
+                <div class="eyebrow">EXPLORE A LOCATION</div>
+                <div class="locationPresets" role="group" aria-label="Explore a named Arctic location">
+                  <button type="button" data-location="Alaska">Alaska</button>
+                  <button type="button" data-location="Canada">Canada</button>
+                  <button type="button" data-location="Greenland">Greenland</button>
+                  <button type="button" data-location="Siberia">Siberia</button>
+                  <button type="button" data-location="Central Arctic">Central Arctic</button>
+                </div>
+              </div>
               <div class="locationBar" id="locationBar">
                 <div class="small" id="locationLabel">Showing Arctic-wide average (≥66.5°N)</div>
                 <button type="button" class="btn ghost compact" id="clearLocation" hidden>Reset location</button>
@@ -621,11 +632,11 @@
   <footer class="footer"><span>DSC 106 Final Project · Guess the Arctic</span><span>Hannah Tran, Yuki Saeli, Patrick Wu,
       Anh Tran</span></footer>
   <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
-  <script src="js/state.js"></script>
-  <script src="js/polar-map.js"></script>
-  <script src="js/time-chart.js"></script>
-  <script src="js/story-enhancements.js"></script>
-  <script src="js/main.js"></script>
+  <script src="js/state.js?v=20261209-locations"></script>
+  <script src="js/polar-map.js?v=20261209-locations"></script>
+  <script src="js/time-chart.js?v=20261209-locations"></script>
+  <script src="js/story-enhancements.js?v=20261209-locations"></script>
+  <script src="js/main.js?v=20261209-locations"></script>
 </body>
 
 </html>

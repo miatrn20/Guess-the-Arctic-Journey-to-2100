@@ -1260,6 +1260,49 @@ main {
   line-height: 1.4
 }
 
+.locationExplorer {
+  margin-top: 14px;
+  padding-top: 13px;
+  border-top: 1px solid #d8e8ec
+}
+
+.locationExplorer .eyebrow { color: #42a4bd !important }
+
+.locationPresets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 9px
+}
+
+.locationPresets button {
+  min-height: 38px;
+  padding: 8px 13px;
+  border: 1px solid #b8d8e1;
+  border-radius: 999px;
+  background: #fff;
+  color: #315566;
+  font: inherit;
+  font-size: .82rem;
+  font-weight: 750;
+  cursor: pointer;
+  transition: background .18s, border-color .18s, color .18s, transform .18s
+}
+
+.locationPresets button:hover {
+  border-color: #76cad8;
+  background: #effbfd;
+  transform: translateY(-1px)
+}
+
+.locationPresets button:focus-visible { outline: 3px solid #80deeb; outline-offset: 2px }
+
+.locationPresets button.active {
+  border-color: #9fe3eb;
+  background: #bdeef2;
+  color: #173f53
+}
+
 .locationBar {
   display: flex;
   align-items: center;

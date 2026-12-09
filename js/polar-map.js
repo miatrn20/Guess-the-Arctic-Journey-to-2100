@@ -7,6 +7,13 @@
   const CY = 310;
   const RADIUS = 266;
   const PLAY_STEP_MS = 150;
+  const LOCATION_PRESETS = [
+    { name: 'Alaska', lat: 68.4, lon: -149.1, labelDx: 14, labelDy: -12 },
+    { name: 'Canada', lat: 69.1, lon: -105.0, labelDx: -28, labelDy: -12 },
+    { name: 'Greenland', lat: 72.0, lon: -40.0, labelDx: 4, labelDy: -16 },
+    { name: 'Siberia', lat: 70.0, lon: 100.0, labelDx: 16, labelDy: -8 },
+    { name: 'Central Arctic', lat: 85.0, lon: 0.0 },
+  ];
 
   let grid = null;
   let coast = null;
@@ -361,6 +368,58 @@
     return null;
   }
 
+  function findCellForLocation(lat, lon) {
+    if (!projected) return null;
+    const direct = projected.find((p) => {
+      const c = p.cell;
+      return lat >= c.lat0 && lat <= c.lat1 && lonMatches(c, lon, true);
+    });
+    if (direct) return direct;
+    const lonScale = Math.max(0.12, Math.cos((lat * Math.PI) / 180));
+    return projected.reduce((best, p) => {
+      const dLat = p.cell.lat - lat;
+      let dLon = Math.abs(p.cell.lon - lon);
+      dLon = Math.min(dLon, 360 - dLon) * lonScale;
+      const distance = dLat * dLat + dLon * dLon;
+      return !best || distance < best.distance ? { ...p, distance } : best;
+    }, null);
+  }
+
+  function selectLocationPreset(preset) {
+    const hit = findCellForLocation(preset.lat, preset.lon);
+    if (!hit) return;
+    ArcticState.setSelectedLocation({
+      i: hit.cell.i,
+      j: hit.cell.j,
+      lat: preset.lat,
+      lon: preset.lon,
+      cellIndex: hit.cellIndex,
+      name: preset.name,
+    });
+  }
+
+  function drawLocationLabels() {
+    if (!proj) return;
+    const labels = LOCATION_PRESETS.filter((d) => d.name !== 'Central Arctic')
+      .map((d) => ({ ...d, xy: proj([d.lon, d.lat]) }))
+      .filter((d) => d.xy);
+    d3.select('#polarLabels')
+      .selectAll('text.locationMapLabel')
+      .data(labels, (d) => d.name)
+      .join('text')
+      .attr('class', 'locationMapLabel')
+      .attr('x', (d) => d.xy[0] + d.labelDx)
+      .attr('y', (d) => d.xy[1] + d.labelDy)
+      .attr('text-anchor', 'middle')
+      .attr('dominant-baseline', 'middle')
+      .attr('fill', '#173d50')
+      .attr('font-size', 13.5)
+      .attr('font-weight', 850)
+      .attr('letter-spacing', '.02em')
+      .attr('pointer-events', 'none')
+      .text((d) => d.name);
+  }
+
   function updateHighlight() {
     if (!projected) return;
     const st = ArcticState.getState();
@@ -533,9 +592,15 @@
 
     const locLabel = document.getElementById('locationLabel');
     const clearBtn = document.getElementById('clearLocation');
+    document.querySelectorAll('.locationPresets [data-location]').forEach((button) => {
+      const active = button.dataset.location === st.selectedLocation?.name;
+      button.classList.toggle('active', active);
+      button.setAttribute('aria-pressed', active ? 'true' : 'false');
+    });
     if (st.selectedLocation) {
       if (locLabel) {
-        locLabel.textContent = `Pinned: ${fmtLat(st.selectedLocation.lat)}, ${fmtLon(st.selectedLocation.lon)}`;
+        const place = st.selectedLocation.name ? `${st.selectedLocation.name} · ` : '';
+        locLabel.textContent = `${place}Pinned: ${fmtLat(st.selectedLocation.lat)}, ${fmtLon(st.selectedLocation.lon)}`;
       }
       if (clearBtn) clearBtn.hidden = false;
     } else {
@@ -584,6 +649,7 @@
       proj = makeProjection();
       precomputeGeometry();
       drawCoastAndGraticule();
+      drawLocationLabels();
       drawLegend();
       bindPointer();
       setStatus(null);
@@ -608,6 +674,12 @@
       syncPlayButton();
       document.querySelectorAll('#tmScenarios [data-scenario]').forEach((btn) => {
         btn.addEventListener('click', () => ArcticState.setScenario(btn.dataset.scenario));
+      });
+      document.querySelectorAll('.locationPresets [data-location]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const preset = LOCATION_PRESETS.find((d) => d.name === btn.dataset.location);
+          if (preset) selectLocationPreset(preset);
+        });
       });
       document.getElementById('clearLocation')?.addEventListener('click', () => {
         ArcticState.clearSelectedLocation();
