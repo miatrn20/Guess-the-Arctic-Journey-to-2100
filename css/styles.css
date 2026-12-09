@@ -1890,7 +1890,13 @@ button[hidden] {
   color: #dffcff;
   font-size: clamp(2rem, 4vw, 3.2rem);
   line-height: 1;
-  letter-spacing: -.045em
+  letter-spacing: -.045em;
+  font-variant-numeric: tabular-nums
+}
+
+#bearChangeValue {
+  font-size: clamp(1.75rem, 3.35vw, 2.75rem);
+  white-space: nowrap
 }
 
 .bearMetrics small {
