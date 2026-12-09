@@ -49,6 +49,8 @@ Guess-the-Arctic-Journey-to-2100/   (site files live at repo root for GitHub Pag
 | Guess the warming | Drag/slider guess for 2100, then reveal vs CanESM5 2081–2100 mean |
 | Arctic vs. planet | Dumbbell chart of global vs Arctic end-century warming by scenario |
 | Arctic Time Machine | Polar anomaly map (2015–2100) with Play, scenario switch, and linked cell trajectories |
+| Three Futures + scroll reveal | Synchronized SSP1-2.6 / SSP2-4.5 / SSP5-8.5 comparison and reversible low/high future scene |
+| Sea ice & polar bears | NSIDC September sea-ice observations with a year slider and ecological context |
 | Race to +3°C | First year each region’s 10-year mean exceeds +3°C |
 
 ## Data and model

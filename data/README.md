@@ -10,6 +10,7 @@
 | `global_anomalies.json` | Global mean annual anomalies (supporting / legacy) |
 | `summary.json` | End-century global summary metadata |
 | `model_endcentury_anomalies.csv` | Multi-model end-century global anomalies |
+| `nsidc_september_extent.json` | Observed Northern Hemisphere September monthly sea-ice extent, 1979–2026 (NSIDC Sea Ice Index v4) |
 
 ## Source NetCDF (local preprocessing only)
 
@@ -37,3 +38,9 @@ Methodology:
 Validated 2081–2100 Arctic means (≈ proposal figures): SSP1-2.6 ~6.2°C, SSP2-4.5 ~9.2°C, SSP5-8.5 ~14.3°C.
 
 Data source: https://console.cloud.google.com/storage/browser/cmip6
+
+## Observed sea ice
+
+The sea-ice chapter uses the NSIDC Sea Ice Index Version 4 Northern Hemisphere September monthly extent series. Values are satellite observations in millions of square kilometers, not CanESM5 projections. The checked source CSV is:
+
+`https://noaadata.apps.nsidc.org/NOAA/G02135/north/monthly/data/N_09_extent_v4.0.csv`

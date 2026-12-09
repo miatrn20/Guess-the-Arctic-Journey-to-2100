@@ -670,6 +670,265 @@ main {
 }
 
 /* Asymmetric Supporting Bands (Chapters 02 & 04) */
+.comparisonIntro {
+  max-width: 920px
+}
+
+.comparisonMeta {
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+  color: #1687aa;
+  font-size: .75rem;
+  font-weight: 850;
+  letter-spacing: .12em
+}
+
+.comparisonMeta span:first-child::before {
+  content: "";
+  display: inline-block;
+  width: 30px;
+  height: 1px;
+  margin-right: 12px;
+  vertical-align: middle;
+  background: #1687aa
+}
+
+.comparisonIntro h2 {
+  margin: 20px 0 16px;
+  font-size: clamp(3rem, 6.6vw, 6rem);
+  line-height: .96;
+  letter-spacing: -.075em
+}
+
+.comparisonIntro h2 span { color: #3d91b5 }
+.comparisonIntro .lead { max-width: 760px }
+
+.comparisonDashboard {
+  display: grid;
+  grid-template-columns: minmax(0, 1.65fr) minmax(270px, .85fr);
+  gap: 20px;
+  margin-top: 34px
+}
+
+.comparisonChartCard,
+.scenarioSpotlight {
+  border: 1px solid #cfe3e8;
+  border-radius: 24px;
+  box-shadow: 0 14px 44px #173a4e16
+}
+
+.comparisonChartCard {
+  padding: 24px 26px 20px;
+  background: #fff
+}
+
+.comparisonCardEyebrow,
+.spotlightTop,
+.spotlightMetric > span,
+.spotlightGlobal > span,
+.spotlightRatio > span,
+.spotlightRatio small {
+  color: #317e9e;
+  font-size: .7rem;
+  font-weight: 850;
+  letter-spacing: .14em
+}
+
+.comparisonChartCard h3 {
+  margin: 8px 0 4px;
+  font-size: 1.55rem;
+  letter-spacing: -.035em
+}
+
+.comparisonBaseline {
+  margin: 0;
+  color: #6d8792;
+  font-size: .85rem
+}
+
+.comparisonLegend {
+  display: flex;
+  gap: 18px;
+  margin-top: 22px;
+  color: #67818d;
+  font-size: .78rem
+}
+
+.comparisonLegend span { display: flex; align-items: center; gap: 6px }
+.comparisonLegend i { width: 15px; height: 7px; border-radius: 8px }
+.legendGlobal { background: #b8c9d1 }
+.legendArctic { background: linear-gradient(90deg, var(--low), var(--high)) }
+
+.comparisonAxis {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  margin: 22px 8px 4px 104px;
+  color: #5c7784;
+  font-size: .7rem;
+  font-weight: 700
+}
+
+.comparisonAxis span:last-child { text-align: right }
+
+.comparisonRows { display: grid; gap: 7px }
+
+.comparisonRow {
+  display: grid;
+  grid-template-columns: 82px minmax(0, 1fr);
+  gap: 14px;
+  align-items: center;
+  width: 100%;
+  min-height: 92px;
+  padding: 14px 12px;
+  color: var(--text);
+  text-align: left;
+  border: 1px solid transparent;
+  border-radius: 17px;
+  background: transparent;
+  cursor: pointer;
+  transition: border-color .2s, background .2s, transform .2s
+}
+
+.comparisonRow:hover { background: #f2fafb }
+.comparisonRow:focus-visible { outline: 3px solid #80deeb; outline-offset: 2px }
+.comparisonRow.active { border-color: #74c8d8; background: #e8f8fa }
+
+.comparisonRowLabel { display: grid; gap: 3px }
+.comparisonRowLabel b { font-size: .82rem; letter-spacing: .06em }
+.comparisonRowLabel small { color: #6a8490; font-size: .68rem }
+
+.comparisonBars {
+  display: grid;
+  gap: 9px;
+  padding: 6px 0;
+  background-image: repeating-linear-gradient(90deg, #dce8eb 0 1px, transparent 1px 25%);
+  background-position: left;
+  background-size: 100% 100%
+}
+
+.comparisonBar {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  height: 12px
+}
+
+.comparisonBar i { display: block; height: 9px; border-radius: 0 8px 8px 0 }
+.comparisonBar em { margin-left: 7px; font-size: .7rem; font-style: normal; font-weight: 850; white-space: nowrap }
+.comparisonBarGlobal i { width: var(--global-width); background: #b8c9d1 }
+.comparisonBarGlobal em { color: #627b87 }
+.comparisonBarArctic i { width: var(--arctic-width); background: var(--scenario-color) }
+.comparisonBarArctic em { color: var(--scenario-color) }
+
+.comparisonChartNote,
+.comparisonSource {
+  color: #65808c;
+  font-size: .72rem;
+  line-height: 1.55
+}
+
+.comparisonChartNote { margin: 14px 0 0 }
+
+.scenarioSpotlight {
+  --spotlight-color: var(--high);
+  display: flex;
+  flex-direction: column;
+  padding: 24px;
+  background: #e6f5f8
+}
+
+.spotlightTop {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px
+}
+
+.spotlightTop strong { color: #24546b }
+.spotlightMetric { margin-top: 54px }
+.spotlightMetric > span,
+.spotlightRatio > span { display: block }
+
+.spotlightMetric strong {
+  display: block;
+  margin-top: 10px;
+  color: var(--spotlight-color);
+  font-size: clamp(3.2rem, 5vw, 4.8rem);
+  line-height: .92;
+  letter-spacing: -.065em
+}
+
+.spotlightGlobal {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 44px;
+  padding-bottom: 26px;
+  border-bottom: 1px solid #bfdde3
+}
+
+.spotlightGlobal strong { font-size: 1.5rem }
+.spotlightRatio { margin-top: 26px }
+
+.spotlightRatio strong {
+  display: block;
+  margin: 10px 0 3px;
+  font-size: 3.4rem;
+  line-height: .95;
+  letter-spacing: -.06em
+}
+
+.spotlightRatio small { display: block; color: #557680 }
+
+.scenarioSpotlight p {
+  margin: 28px 0 24px;
+  color: #5b747f;
+  font-size: .88rem;
+  line-height: 1.55
+}
+
+.spotlightLink {
+  display: block;
+  margin-top: auto;
+  padding: 15px 17px;
+  color: #234b5e;
+  background: #ffd995;
+  border-radius: 999px;
+  font-size: .75rem;
+  font-weight: 850;
+  letter-spacing: .04em;
+  text-align: center;
+  box-shadow: 0 6px 0 #dfbf876e
+}
+
+.spotlightLink:hover { background: #ffcf7a }
+
+.comparisonDifference {
+  display: grid;
+  grid-template-columns: minmax(300px, .9fr) minmax(0, 1.1fr);
+  gap: 34px;
+  align-items: center;
+  margin-top: 30px;
+  padding-top: 28px;
+  border-top: 1px solid #b9d2d8
+}
+
+.comparisonEquation {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  color: #244b61;
+  font-size: clamp(1.7rem, 3vw, 2.55rem);
+  white-space: nowrap
+}
+
+.comparisonEquation span { color: #83a7b4 }
+.comparisonEquation strong:last-child { color: #ad6735 }
+.comparisonDifference p { margin: 0; color: #59727d; font-size: .9rem; line-height: 1.55 }
+.comparisonSource { margin: 28px 0 0 }
+.comparisonSource strong { color: #385d6d }
+
 .splitBand {
   display: grid;
   grid-template-columns: minmax(260px, .78fr) minmax(0, 1.22fr);
@@ -1123,6 +1382,563 @@ button[hidden] {
   border-radius: 4px
 }
 
+/* Three synchronized CanESM5 futures */
+.threeFutures {
+  margin-top: 24px;
+  padding: 20px;
+  color: var(--text);
+  background: #f7fcfd;
+  border: 1px solid #ffffff33;
+  border-radius: 24px;
+  box-shadow: var(--shadow)
+}
+
+.threeFuturesHeader {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(260px, .8fr);
+  gap: 28px;
+  align-items: end;
+  margin-bottom: 14px
+}
+
+.threeFuturesHeader h3 {
+  margin: 5px 0 0;
+  font-size: clamp(1.35rem, 2vw, 1.85rem);
+  letter-spacing: -.035em
+}
+
+.threeFuturesHeader p {
+  margin: 0;
+  color: #4d6b78;
+  font-size: .92rem
+}
+
+.threeFuturesGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px
+}
+
+.futureCard {
+  display: grid;
+  gap: 5px;
+  padding: 15px 16px;
+  text-align: left;
+  color: var(--text);
+  background: #fff;
+  border: 2px solid #d9e9ed;
+  border-radius: 18px;
+  transition: transform .18s, border-color .18s, box-shadow .18s
+}
+
+.futureCard:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px #10283f18
+}
+
+.futureCard[data-scenario="low"] { --card-color: var(--low) }
+.futureCard[data-scenario="mid"] { --card-color: var(--mid) }
+.futureCard[data-scenario="high"] { --card-color: var(--high) }
+
+.futureCard.active {
+  border-color: var(--card-color);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--card-color) 18%, transparent)
+}
+
+.futureCardTop {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  color: var(--card-color)
+}
+
+.futureCardTop span,
+.futureCard small {
+  font-size: .82rem;
+  font-weight: 700
+}
+
+.futureCard strong {
+  font-size: 2rem;
+  line-height: 1;
+  letter-spacing: -.055em;
+  color: var(--card-color)
+}
+
+.futureCard small { color: #607d89 }
+
+/* Scroll-controlled low/high future reveal */
+.futureReveal {
+  position: relative;
+  z-index: 2;
+  height: 225svh;
+  background: var(--deep)
+}
+
+.futureSticky {
+  position: sticky;
+  top: 63px;
+  height: calc(100svh - 63px);
+  min-height: 560px;
+  overflow: hidden;
+  isolation: isolate
+}
+
+.futureScene {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  isolation: isolate;
+  background: linear-gradient(180deg, #143b5b 0%, #397d9d 48%, #efb7a4 100%)
+}
+
+.futureSceneLow { z-index: 1 }
+
+.futureSceneHigh {
+  z-index: 2;
+  clip-path: inset(0 0 100% 0);
+  background: linear-gradient(180deg, #3c3549 0%, #b45e63 48%, #f2ae79 100%);
+  will-change: clip-path
+}
+
+.futureSceneCopy {
+  position: relative;
+  z-index: 3;
+  width: min(1120px, calc(100% - 40px));
+  margin: 0 auto;
+  padding-top: clamp(50px, 10vh, 105px);
+  color: #fff
+}
+
+.futureSceneCopy h2 {
+  max-width: 770px;
+  margin: 8px 0 8px;
+  font-size: clamp(3rem, 7vw, 7rem);
+  line-height: .94;
+  letter-spacing: -.065em
+}
+
+.futureSceneCopy p {
+  max-width: 560px;
+  margin: 0;
+  color: #eefcff;
+  font-size: 1.08rem
+}
+
+.futureTempLabel {
+  display: grid;
+  width: fit-content;
+  margin-top: 24px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  text-shadow: 0 2px 18px #08223566
+}
+
+.futureTempLabel span,
+.futureTempLabel small {
+  font-size: .78rem;
+  font-weight: 700;
+  letter-spacing: .06em
+}
+
+.futureTempLabel strong {
+  font-size: clamp(2.25rem, 5vw, 4.5rem);
+  line-height: 1;
+  color: #ffe0ab;
+  letter-spacing: -.06em
+}
+
+.futureTempLabel small { color: #cde8ef; letter-spacing: 0 }
+
+.futureLandscape {
+  position: absolute;
+  z-index: 1;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 72%
+}
+
+.futureRevealEdge {
+  position: absolute;
+  z-index: 4;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 3px;
+  background: #ffe0ab;
+  box-shadow: 0 0 20px #ffe0ab;
+  opacity: 0;
+  pointer-events: none
+}
+
+.futureRevealEdge span {
+  position: absolute;
+  right: 22px;
+  top: 9px;
+  padding: 6px 10px;
+  color: #263c4c;
+  background: #ffe0ab;
+  border-radius: 999px;
+  font-size: .75rem;
+  font-weight: 900;
+  letter-spacing: .05em
+}
+
+.futureProgress {
+  position: absolute;
+  z-index: 5;
+  right: clamp(20px, 5vw, 72px);
+  bottom: 24px;
+  width: min(240px, calc(100% - 40px));
+  color: #dff8fc;
+  text-shadow: 0 1px 8px #061827
+}
+
+.futureProgressLabel {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 7px;
+  font-size: .68rem;
+  font-weight: 900;
+  letter-spacing: .11em
+}
+
+.futureProgressLabel strong {
+  color: #ffe0ab;
+  font-size: .72rem;
+  letter-spacing: .05em
+}
+
+.futureProgressTrack {
+  height: 4px;
+  overflow: hidden;
+  background: #b8eaf24d;
+  border-radius: 999px
+}
+
+.futureProgressTrack i {
+  display: block;
+  width: 0;
+  height: 100%;
+  background: linear-gradient(90deg, var(--ice), var(--coral));
+  border-radius: inherit
+}
+
+.futureScrollCue {
+  position: absolute;
+  z-index: 5;
+  left: 50%;
+  bottom: 18px;
+  transform: translateX(-50%);
+  padding: 7px 11px;
+  border-radius: 999px;
+  color: #eaffff;
+  background: #0a2033a6;
+  font-size: .76rem;
+  font-weight: 800;
+  letter-spacing: .08em;
+  white-space: nowrap
+}
+
+/* Observed sea-ice chapter */
+.seaIce { color: var(--text) }
+
+#seaice .section-fill { background: #eaf5f8 }
+
+.seaIceHeader {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(300px, .72fr);
+  gap: 32px;
+  align-items: end
+}
+
+.seaIceHeader h2 {
+  max-width: 760px;
+  margin: 8px 0 12px;
+  font-size: clamp(2.4rem, 4.5vw, 4.4rem);
+  line-height: 1.02;
+  letter-spacing: -.052em
+}
+
+.seaIceHeader .lead { max-width: 720px }
+
+.dataDistinction {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px
+}
+
+.dataDistinction>div {
+  display: grid;
+  gap: 4px;
+  padding: 13px;
+  background: #fff;
+  border: 1px solid #d4e5e9;
+  border-radius: 16px
+}
+
+.dataDistinction small { color: #607d89; line-height: 1.35 }
+
+.dataBadge {
+  width: fit-content;
+  padding: 3px 7px;
+  border-radius: 999px;
+  font-size: .72rem;
+  font-weight: 900;
+  letter-spacing: .07em
+}
+
+.dataBadge.observed { color: #0d637f; background: #dff7fb }
+.dataBadge.modeled { color: #964022; background: #fff0df }
+
+.seaIceGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(330px, .85fr);
+  gap: 22px;
+  margin-top: 24px;
+  align-items: stretch
+}
+
+.seaIceChartPanel {
+  color: #e8fbff;
+  background: linear-gradient(150deg, #082235 0%, #061b2a 100%);
+  border: 1px solid #31566a;
+  border-radius: 24px;
+  box-shadow: 0 14px 42px #09203530
+}
+
+.seaIceChartPanel { padding: 28px 30px }
+
+.seaIceChartHeader { position: relative }
+
+.seaIceChartMeta {
+  display: flex;
+  justify-content: space-between;
+  gap: 18px;
+  color: #99d9e5;
+  font-size: .78rem;
+  font-weight: 850;
+  letter-spacing: .15em
+}
+
+.seaIceChartMeta span:last-child { color: #7397a7 }
+
+.seaIceChartHeader h3 {
+  margin: 30px 0 7px;
+  color: #f3ffff;
+  font-size: clamp(1.7rem, 3vw, 2.5rem);
+  letter-spacing: -.045em
+}
+
+.seaIceChartHeader p {
+  margin: 0;
+  color: #a8c2cc;
+  font-size: 1rem
+}
+
+.seaIceLiveValue {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap
+}
+
+.seaIceValueRow {
+  display: flex;
+  justify-content: space-between;
+  gap: 18px;
+  align-items: start
+}
+
+.seaIceValueRow>div:first-child { display: grid; gap: 4px }
+.seaIceValueRow span { color: #557783; font-size: .8rem; font-weight: 800; letter-spacing: .06em }
+.seaIceValueRow strong { font-size: clamp(1.45rem, 3vw, 2.25rem); color: #167daa; letter-spacing: -.04em }
+.seaIceYear { font-size: 2rem; font-weight: 900; color: var(--night) }
+
+.seaIceChartPanel svg { display: block; width: 100%; margin: 24px 0 12px }
+
+.seaIceSliderLabel {
+  display: flex;
+  justify-content: space-between;
+  color: #d8edf2;
+  font-weight: 800;
+  margin: 12px 0 9px
+}
+
+.seaIceSliderLabel output {
+  color: #9cf1f3;
+  font-size: 2rem;
+  line-height: 1
+}
+
+.seaIceQuickYears {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 18px
+}
+
+.seaIceQuickYears button {
+  padding: 10px 14px;
+  color: #c4dbe3;
+  background: #17384e;
+  border: 1px solid #3a6379;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: color .2s, background .2s, border-color .2s
+}
+
+.seaIceQuickYears button:hover { border-color: #70d4de }
+.seaIceQuickYears button:focus-visible { outline: 3px solid #80deeb; outline-offset: 2px }
+.seaIceQuickYears button.active { color: #12384b; background: #aeeef1; border-color: #aeeef1 }
+
+.seaIceChartPanel #seaIceChange {
+  margin: 18px 0 0;
+  color: #9ebbc6;
+  line-height: 1.5
+}
+
+.bearPanel {
+  overflow: hidden;
+  padding: 24px;
+  color: #e8fbff;
+  background: linear-gradient(155deg, #173d56 0%, #0d293e 100%);
+  border: 1px solid #41677c;
+  border-radius: 26px;
+  box-shadow: 0 14px 42px #09203530
+}
+
+.bearDataHeader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 22px
+}
+
+.bearDataHeader > div:first-child { display: grid; gap: 5px }
+.bearDataHeader span,
+.observedOnly,
+.bearMetrics span {
+  color: #99d9e5;
+  font-size: .78rem;
+  font-weight: 850;
+  letter-spacing: .14em
+}
+
+.bearDataHeader strong {
+  color: #fff;
+  font-size: 2.15rem;
+  line-height: 1
+}
+
+.observedOnly {
+  max-width: 170px;
+  padding-top: 8px;
+  line-height: 1.45
+}
+
+.iceAreaGraphic {
+  overflow: hidden;
+  background: #071f32;
+  border: 1px solid #315c70;
+  border-radius: 24px
+}
+
+.iceAreaGraphic svg { display: block; width: 100% }
+.iceAreaGraphic > p {
+  margin: -42px 18px 16px;
+  position: relative;
+  z-index: 2;
+  color: #a6cad5;
+  font-size: .82rem;
+  line-height: 1.4;
+  text-align: center
+}
+
+.polarBearArtwork { transform-box: fill-box; transform-origin: center bottom }
+
+#iceExtentCircle {
+  transform-origin: 240px 223px;
+  transition: r .35s ease
+}
+
+.bearMetrics {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 22px
+}
+
+.bearMetrics > div {
+  display: grid;
+  min-width: 0;
+  padding: 18px;
+  border: 1px solid #3e6579;
+  border-radius: 18px;
+  background: #17384e99
+}
+
+.bearMetrics strong {
+  margin-top: 12px;
+  color: #dffcff;
+  font-size: clamp(2rem, 4vw, 3.2rem);
+  line-height: 1;
+  letter-spacing: -.045em
+}
+
+.bearMetrics small {
+  margin-top: 8px;
+  color: #a5c5d0;
+  font-size: .86rem
+}
+
+.bearNarrative {
+  margin: 24px 0 20px;
+  color: #e0f1f5;
+  font-size: 1rem;
+  line-height: 1.65
+}
+
+.bearLegend {
+  display: grid;
+  grid-template-columns: 14px minmax(0, 1fr);
+  gap: 12px;
+  align-items: start
+}
+
+.bearLegend i {
+  width: 14px;
+  height: 14px;
+  margin-top: 4px;
+  border-radius: 50%;
+  background: #5fd1de;
+  border: 1px solid #c6f8fb
+}
+
+.bearLegend p {
+  margin: 0;
+  color: #9ebfca;
+  font-size: .84rem;
+  line-height: 1.55
+}
+
+.bearLegend span { color: #b5d8e1 }
+
+.seaIceSource {
+  margin: 14px 0 0;
+  color: #557783;
+  font-size: .875rem
+}
+
+.seaIceSource a { color: #0d6f93; font-weight: 800; text-decoration: underline; text-underline-offset: 3px }
+
 /* Chapter 04 — Race to +3C */
 .threshold {
   color: var(--text)
@@ -1132,96 +1948,219 @@ button[hidden] {
 .ending {
   min-height: 85svh;
   display: flex;
-  align-items: center;
-  text-align: center
+  align-items: flex-start;
+  text-align: left
 }
 
 .ending .inner {
-  max-width: 980px
+  max-width: 1180px;
+  width: 100%
 }
 
 .ending h2 {
-  font-size: clamp(2.2rem, 4.4vw, 4.2rem);
-  line-height: 1.04;
-  letter-spacing: -.055em;
-  margin: 16px auto 14px;
-  max-width: 780px
+  font-size: clamp(4rem, 8.5vw, 7.8rem);
+  line-height: .93;
+  letter-spacing: -.075em;
+  margin: 24px 0 26px;
+  max-width: 920px
 }
+
+.ending h2 span { color: var(--ice) }
 
 .ending p {
   font-size: 1.04rem;
   color: #d0e9ee
 }
 
-.ending .stamp {
+.endingMeta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  color: #8be0ee;
+  font-size: .86rem;
+  font-weight: 800;
+  letter-spacing: .15em
+}
+
+.endingMeta span:first-child::before {
+  content: "";
   display: inline-block;
-  font-size: .84rem;
-  font-weight: 600;
-  letter-spacing: .09em;
-  color: #ffeccf;
-  border: 2px dashed #ffeccf;
-  padding: 8px 13px;
-  border-radius: 8px
+  width: 38px;
+  height: 1px;
+  margin-right: 16px;
+  vertical-align: middle;
+  background: #8be0ee
+}
+
+.endingMeta span:last-child { color: #c3dce5 }
+
+.endingHero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 230px;
+  gap: clamp(30px, 6vw, 90px);
+  align-items: center
+}
+
+.endingHeroCopy { min-width: 0 }
+
+.endingTicket {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 210px;
+  aspect-ratio: .78;
+  justify-self: center;
+  color: #ffe0ab;
+  border: 2px dashed #ffe0ab;
+  border-radius: 28px;
+  transform: rotate(-6deg);
+  background: #173f5a80
+}
+
+.ticketFlake { font-size: 2.1rem; line-height: 1 }
+.endingTicket strong { font-size: 4rem; line-height: 1.05; letter-spacing: -.06em }
+.endingTicket small { font-size: .7rem; font-weight: 900; letter-spacing: .18em }
+
+.returnPass {
+  margin-top: 34px;
+  padding: 25px 30px 20px;
+  color: var(--text);
+  background: #f8fcfc;
+  border: 1px solid #d4e7eb;
+  border-radius: 26px;
+  box-shadow: var(--shadow)
+}
+
+.passEyebrow {
+  color: #5e7380;
+  font-size: .82rem;
+  font-weight: 800;
+  letter-spacing: .09em
+}
+
+.passPrediction {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+  margin-top: 18px
+}
+
+.passMetric {
+  display: grid;
+  gap: 5px;
+  min-width: 0
+}
+
+.passMetric span {
+  color: #5e6d76;
+  font-size: .76rem;
+  font-weight: 800;
+  letter-spacing: .08em
+}
+
+.passMetric strong {
+  color: #176987;
+  font-size: clamp(1.75rem, 3vw, 2.45rem);
+  line-height: 1;
+  letter-spacing: -.035em
+}
+
+.ending .passPredictionSummary {
+  margin: 15px 0 0;
+  color: #5b6b74;
+  font-size: .96rem;
+  line-height: 1.5
+}
+
+.passDivider {
+  margin-top: 20px;
+  border-top: 1px solid #dce9ec
+}
+
+.returnPass h3 {
+  margin: 18px 0 0;
+  font-size: 1.35rem;
+  letter-spacing: -.02em
 }
 
 .endingLead {
-  max-width: 660px;
-  margin: 0 auto 16px
-}
-
-.endingWhy {
   max-width: 720px;
-  margin: 0 auto 24px;
-  font-size: 1.02rem;
-  color: #d0e9ee;
-  line-height: 1.55
+  margin: 0;
+  font-size: clamp(1.08rem, 2vw, 1.35rem) !important
 }
 
 .takeawayGrid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 16px;
+  grid-template-columns: 1fr;
+  gap: 0;
   align-items: stretch;
-  margin: 0 0 28px
+  max-width: none;
+  margin: 14px 0 0
 }
 
 .takeawayCard {
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-  background: rgba(9, 28, 46, 0.56);
-  border: 1px solid rgba(186, 234, 248, 0.22);
-  border-radius: 20px;
-  padding: 18px 20px;
+  display: grid;
+  grid-template-columns: 26px minmax(0, 1fr);
+  gap: 14px;
+  align-items: start;
+  background: transparent;
+  border: 0;
+  border-top: 1px solid #dce9ec;
+  border-radius: 0;
+  padding: 17px 0;
   text-align: left
 }
 
-.takeawayLabel {
-  font-size: .8125rem;
-  font-weight: 600;
-  letter-spacing: .08em;
-  text-transform: uppercase;
-  color: #8be0ee;
-  white-space: nowrap;
-  margin-bottom: 8px
+.takeawayCard:first-child { border-top: 0 }
+
+.takeawayIcon {
+  width: 24px;
+  height: 24px;
+  margin-top: 1px;
+  fill: none;
+  stroke: #1686a8;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round
 }
 
 .takeawayValue {
-  font-size: 2.15rem;
-  font-weight: 800;
-  color: #fff;
-  line-height: 1.1;
-  letter-spacing: -.03em;
-  white-space: nowrap;
-  margin-bottom: 10px
+  font-size: clamp(1.15rem, 2vw, 1.4rem);
+  font-weight: 750;
+  color: #102b3d;
+  line-height: 1.2;
+  letter-spacing: -.02em;
+  margin-bottom: 5px
 }
 
 .ending .takeawayDetail {
-  font-size: .95rem;
+  font-size: 1rem;
   font-weight: 400;
-  color: #e2f2f6;
+  color: #586d78;
   margin: 0;
   line-height: 1.45
+}
+
+.endingCta {
+  margin-top: 26px;
+  text-align: center
+}
+
+.endingCta h3 {
+  margin: 0;
+  color: #fff;
+  font-size: clamp(1.35rem, 2.6vw, 1.8rem)
+}
+
+.ending .endingConclusion {
+  max-width: 760px;
+  margin: 10px auto 22px;
+  color: #d0e9ee;
+  font-size: clamp(1rem, 2vw, 1.18rem);
+  font-weight: 400;
+  line-height: 1.55
 }
 
 .aboutBlock {
@@ -1410,12 +2349,16 @@ button[hidden] {
   z-index: 2
 }
 
-#race {
+#seaice {
   z-index: 3
 }
 
+#race {
+  z-index: 4
+}
+
 #ending {
-  z-index: 4;
+  z-index: 5;
   padding-top: calc(74px + var(--wave-h));
   padding-bottom: 78px
 }
@@ -1459,6 +2402,13 @@ button[hidden] {
 }
 
 @media (prefers-reduced-motion: no-preference) {
+
+  .polarBearArtwork { animation: bearBreathe 4.8s ease-in-out infinite }
+
+  @keyframes bearBreathe {
+    0%, 100% { transform: translateY(0) scale(1) }
+    50% { transform: translateY(-1.5px) scale(1.006) }
+  }
 
   #start {
     position: sticky;
@@ -1579,7 +2529,9 @@ button[hidden] {
   }
 
   .mapstory .mapGrid,
-  .splitBand {
+  .splitBand,
+  .seaIceGrid,
+  .seaIceHeader {
     grid-template-columns: 1fr;
     gap: 20px
   }
@@ -1588,9 +2540,15 @@ button[hidden] {
     grid-template-columns: 1fr
   }
 
-  .takeawayValue {
-    font-size: 1.95rem
+  .takeawayCard {
+    grid-template-columns: 26px minmax(0, 1fr);
+    gap: 12px
   }
+
+  .takeawayValue {
+    font-size: 1.25rem
+  }
+
 }
 
 @media (max-width: 800px) {
@@ -1639,9 +2597,70 @@ button[hidden] {
     flex-direction: column;
     align-items: flex-start
   }
+
+  .endingMeta {
+    font-size: .72rem;
+    letter-spacing: .1em
+  }
+
+  .endingMeta span:first-child::before { display: none }
+
+  .endingHero {
+    grid-template-columns: 1fr;
+    gap: 22px
+  }
+
+  .ending h2 {
+    font-size: clamp(3.4rem, 16vw, 5.2rem);
+    margin: 22px 0 18px
+  }
+
+  .endingTicket {
+    width: 145px;
+    justify-self: end;
+    margin-right: 12px;
+    border-radius: 20px
+  }
+
+  .endingTicket strong { font-size: 2.8rem }
+  .ticketFlake { font-size: 1.5rem }
+
+  .returnPass {
+    padding: 22px 20px 14px;
+    border-radius: 22px
+  }
+
+  .comparisonMeta { font-size: .66rem }
+  .comparisonMeta span:first-child::before { display: none }
+  .comparisonIntro h2 { font-size: clamp(3rem, 14vw, 4.9rem) }
+  .comparisonDashboard { grid-template-columns: 1fr }
+  .scenarioSpotlight { min-height: 0 }
+  .spotlightMetric { margin-top: 32px }
+  .spotlightGlobal { margin-top: 30px }
+  .comparisonChartCard { padding: 20px 16px 16px }
+  .comparisonDifference { grid-template-columns: 1fr; gap: 14px }
+
+  .threeFuturesHeader {
+    grid-template-columns: 1fr;
+    gap: 10px
+  }
+
+  .futureSceneCopy h2 { font-size: clamp(2.7rem, 13vw, 4.5rem) }
+  .futureSceneCopy { padding-top: 44px }
+  .futureLandscape { height: 60% }
 }
 
 @media (max-width: 420px) {
+
+  .passPrediction { gap: 10px }
+  .passMetric span { font-size: .63rem; letter-spacing: .045em }
+  .passMetric strong { font-size: 1.48rem }
+
+  .comparisonIntro h2 { font-size: 3.25rem }
+  .comparisonAxis { margin-left: 82px }
+  .comparisonRow { grid-template-columns: 64px minmax(0, 1fr); gap: 8px; padding: 12px 8px }
+  .comparisonBar em { font-size: .62rem; margin-left: 4px }
+  .comparisonEquation { gap: 7px; font-size: 1.55rem }
 
   .paper,
   .side,
@@ -1657,4 +2676,16 @@ button[hidden] {
   .nav {
     padding: 13px 16px
   }
+
+  .threeFuturesGrid,
+  .dataDistinction {
+    grid-template-columns: 1fr
+  }
+
+  .futureCard { padding: 12px 14px }
+  .futureCard strong { font-size: 1.7rem }
+  .futureScrollCue { font-size: .66rem }
+  .futureRevealEdge span { right: 10px; font-size: .66rem }
+  .futureProgress { right: 12px; bottom: 46px; width: 190px }
+  .seaIceChartPanel { padding: 16px 12px }
 }
