@@ -9,7 +9,6 @@ let guess = DEFAULT_GUESS;
 let shown = false;
 let hasGuessed = false;
 let hasPickedScenario = true; // default High is already selected in UI/state
-let journeyRecord = null;
 const $ = (s) => document.querySelector(s);
 const $$ = (s) => [...document.querySelectorAll(s)];
 
@@ -23,11 +22,7 @@ function chooseScenario(s) {
 
 function syncScenarioButtons() {
   const s = scenarioKey();
-  $$('[data-scenario]').forEach((b) => {
-    const active = b.dataset.scenario === s;
-    b.classList.toggle('active', active);
-    if (b.matches('.futureCard, .comparisonRow')) b.setAttribute('aria-pressed', String(active));
-  });
+  $$('[data-scenario]').forEach((b) => b.classList.toggle('active', b.dataset.scenario === s));
   const note = document.getElementById('ch1ScenarioExplain');
   const sc = ArcticState.SCENARIOS[s];
   if (note && sc) note.textContent = `${sc.plain} (${sc.label.split(' ·')[0]})`;
@@ -148,6 +143,7 @@ function renderGuess() {
     $('#revealLine').style.display = 'none';
     $('#revealLabel').style.display = 'none';
   }
+  renderTakeaway();
 }
 
 const svgNS = 'http://www.w3.org/2000/svg';
@@ -208,52 +204,51 @@ $('#revealBtn').addEventListener('click', () => {
     $('#revealBtn').textContent = 'Reveal the future ↗';
   } else {
     shown = true;
-    if (!journeyRecord) {
-      journeyRecord = { guess, scenario: scenarioKey() };
-    }
     $('#result').classList.add('show');
     $('#revealBtn').textContent = 'Hide reveal';
   }
   renderGuess();
-  renderJourneyPass();
   syncHowto();
-  if (shown) {
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    $('#result').scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'nearest' });
-  }
+  if (shown) $('#result').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 });
 
 function renderComparison() {
-  const selected = scenarioKey();
-  const spotlightNotes = {
-    low: 'Strong mitigation limits warming, but the Arctic still warms far more than the global mean.',
-    mid: 'A middle-of-the-road pathway narrows emissions growth, yet Arctic warming still reaches about three times the global mean.',
-    high: 'Continued high emissions push both the planet and the Arctic toward the largest warming in the comparison.',
-  };
-
-  $$('.comparisonRow').forEach((row) => {
-    const key = row.dataset.scenario;
-    const d = DATA[key];
-    row.style.setProperty('--global-width', `${(d.g / 16) * 100}%`);
-    row.style.setProperty('--arctic-width', `${(d.a / 16) * 100}%`);
-    row.style.setProperty('--scenario-color', d.color);
-    row.querySelector('.comparisonGlobalValue').textContent = `${d.g.toFixed(1)}°`;
-    row.querySelector('.comparisonArcticValue').textContent = `${d.a.toFixed(1)}°`;
+  const root = $('#comparisonSvg');
+  if (!root) return;
+  root.replaceChildren();
+  const scale = (v) => 115 + v * 29;
+  for (let v = 0; v <= 16; v += 4) {
+    node('line', { x1: scale(v), x2: scale(v), y1: 28, y2: 232, stroke: '#e3edf1', 'stroke-dasharray': '3 5' }, null, root);
+    node('text', { x: scale(v), y: 254, 'text-anchor': 'middle', class: 'axislabel', 'font-size': '14' }, v + '°C', root);
+  }
+  Object.entries(DATA).forEach(([_key, d], i) => {
+    const y = 72 + i * 72;
+    node('text', { x: 8, y: y + 5, fill: '#325a69', 'font-size': '15', 'font-weight': '800' }, ['LOW', 'MIDDLE', 'HIGH'][i], root);
+    node('line', { x1: scale(d.g), x2: scale(d.a), y1: y, y2: y, stroke: d.color, 'stroke-width': '8', 'stroke-opacity': '.45', 'stroke-linecap': 'round' }, null, root);
+    node('circle', { cx: scale(d.g), cy: y, r: 8, fill: '#e8eff1', stroke: '#7394a3', 'stroke-width': '2' }, null, root);
+    node('circle', { cx: scale(d.a), cy: y, r: 10, fill: d.color, stroke: '#fff', 'stroke-width': '3' }, null, root);
+    node('text', { x: scale(d.g), y: y - 16, 'text-anchor': 'middle', fill: '#516e7b', 'font-size': '15', 'font-weight': '800' }, d.g.toFixed(1) + '°', root);
+    node('text', { x: scale(d.a), y: y - 16, 'text-anchor': 'middle', fill: d.color, 'font-size': '16', 'font-weight': '900' }, d.a.toFixed(1) + '°', root);
+    node('text', { x: scale(d.a) + 16, y: y + 5, fill: d.color, 'font-size': '15', 'font-weight': '800' }, (d.a / d.g).toFixed(1) + '× faster', root);
   });
 
-  const d = DATA[selected];
-  const scenario = ArcticState.SCENARIOS[selected];
-  $('#comparisonSpotlightCode').textContent = scenario.label.split(' · ')[0];
-  $('#comparisonSpotlightArctic').textContent = `+${d.a.toFixed(1)}°C`;
-  $('#comparisonSpotlightGlobal').textContent = `+${d.g.toFixed(1)}°C`;
-  $('#comparisonSpotlightRatio').textContent = `${(d.a / d.g).toFixed(1)}×`;
-  $('#comparisonSpotlightNote').textContent = spotlightNotes[selected];
-  $('#scenarioSpotlight').style.setProperty('--spotlight-color', d.color);
+  const lowRatio = (DATA.low.a / DATA.low.g).toFixed(1);
+  const highRatio = (DATA.high.a / DATA.high.g).toFixed(1);
+  const lowGap = (DATA.low.a - DATA.low.g).toFixed(1);
+  const highGap = (DATA.high.a - DATA.high.g).toFixed(1);
 
-  const difference = DATA.high.a - DATA.low.a;
-  $('#comparisonHighValue').textContent = `${DATA.high.a.toFixed(1)}°C`;
-  $('#comparisonLowValue').textContent = `${DATA.low.a.toFixed(1)}°C`;
-  $('#comparisonDifferenceValue').textContent = `${difference.toFixed(1)}°C`;
+  const gapEl = $('#gapRangeText');
+  if (gapEl) gapEl.textContent = `+${lowGap}°C to +${highGap}°C`;
+
+  const calloutEl = $('#comparisonCallout');
+  if (calloutEl) {
+    calloutEl.innerHTML = `<b>Key pattern:</b> Under High emissions, the multiplier drops (${lowRatio}× → ${highRatio}×) only because Earth warms sharply (+${DATA.high.g.toFixed(1)}°C), pushing the Arctic to +${DATA.high.a.toFixed(1)}°C.`;
+  }
+
+  const endHighEl = $('#endingHighVal');
+  const endLowEl = $('#endingLowVal');
+  if (endHighEl) endHighEl.textContent = `+${DATA.high.a.toFixed(1)}°C`;
+  if (endLowEl) endLowEl.textContent = `+${DATA.low.a.toFixed(1)}°C`;
 }
 
 const crossing = {
@@ -296,7 +291,6 @@ raceRows.append('line').attr('x1', 205).attr('x2', 605).attr('stroke', '#eaf0f2'
 function renderRace() {
   const scenario = scenarioKey();
   const color = DATA[scenario].color;
-  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const rows = regions.map((r, i) => ({ region: r, year: crossing[scenario][i] }));
   const g = raceSvg
     .selectAll('g.raceDot')
@@ -329,14 +323,14 @@ function renderRace() {
   g.attr('transform', (d) => `translate(0,${raceY(d.region) + raceY.bandwidth() / 2})`);
   g.select('circle')
     .transition()
-    .duration(reduceMotion ? 0 : 700)
+    .duration(700)
     .ease(d3.easeCubicOut)
     .attr('cx', (d) => (d.year ? raceX(d.year) : raceX(2100)))
     .attr('fill', color)
     .attr('opacity', (d) => (d.year ? 1 : 0));
   g.select('.lbl')
     .transition()
-    .duration(reduceMotion ? 0 : 700)
+    .duration(700)
     .ease(d3.easeCubicOut)
     .attr('x', (d) => (d.year ? raceX(d.year) : raceX(2100)))
     .attr('fill', color)
@@ -344,7 +338,7 @@ function renderRace() {
     .text((d) => d.year || '');
   g.select('.miss')
     .transition()
-    .duration(reduceMotion ? 0 : 400)
+    .duration(400)
     .attr('opacity', (d) => (d.year ? 0 : 1));
   d3.select('#raceSubtitle').text(DATA[scenario].label);
 
@@ -361,37 +355,56 @@ function renderRace() {
   }
 }
 
-function renderJourneyPass() {
-  const guessEl = $('#passGuessValue');
-  const modelEl = $('#passModelValue');
-  const differenceEl = $('#passDifferenceValue');
-  const summaryEl = $('#passPredictionSummary');
-  if (!guessEl || !modelEl || !differenceEl || !summaryEl) return;
+function renderTakeaway() {
+  const scenario = scenarioKey();
+  const d = DATA[scenario];
+  const sc = ArcticState.SCENARIOS[scenario];
+  if (!d || !sc) return;
 
-  if (!journeyRecord) {
-    guessEl.textContent = '—';
-    modelEl.textContent = '—';
-    differenceEl.textContent = '—';
-    modelEl.style.removeProperty('color');
-    summaryEl.textContent = 'Reveal your prediction in Chapter 01 to personalize this ticket.';
-    return;
+  const [scCode, scName] = sc.label.split(' · ');
+  const scenarioDesc = scName ? `${scCode}, ${scName.toLowerCase()}` : sc.label;
+
+  const modelValue = $('#takeawayModelValue');
+  const guessDetail = $('#takeawayGuessDetail');
+  const multValue = $('#takeawayMultValue');
+  const multDetail = $('#takeawayMultDetail');
+  const crossValue = $('#takeawayCrossValue');
+  const crossDetail = $('#takeawayCrossDetail');
+
+  if (modelValue) {
+    modelValue.textContent = `+${d.a.toFixed(1)}°C`;
+  }
+  if (guessDetail) {
+    const delta = Math.abs(d.a - guess);
+    guessDetail.textContent =
+      delta < 0.05
+        ? `Matched your +${guess.toFixed(1)}°C prediction under ${scenarioDesc}.`
+        : `Your +${guess.toFixed(1)}°C guess was ${delta.toFixed(1)}°C ${guess < d.a ? 'below' : 'above'} CanESM5 (${scCode}).`;
   }
 
-  const originalGuess = journeyRecord.guess;
-  const scenario = journeyRecord.scenario;
-  const model = DATA[scenario];
-  const scenarioInfo = ArcticState.SCENARIOS[scenario];
-  const difference = Math.abs(model.a - originalGuess);
-  const direction = originalGuess < model.a ? 'below' : originalGuess > model.a ? 'above' : 'equal to';
-  const pathway = scenarioInfo?.label.split(' · ')[1]?.toLowerCase() || model.label.toLowerCase();
+  const ratio = (d.a / d.g).toFixed(1);
+  const gap = (d.a - d.g).toFixed(1);
+  if (multValue) multValue.textContent = `${ratio}× faster`;
+  if (multDetail) {
+    multDetail.textContent = `+${d.a.toFixed(1)}°C Arctic vs. +${d.g.toFixed(1)}°C global (+${gap}°C gap, 2081–2100).`;
+  }
 
-  guessEl.textContent = `+${originalGuess.toFixed(1)}°C`;
-  modelEl.textContent = `+${model.a.toFixed(1)}°C`;
-  modelEl.style.color = model.color;
-  differenceEl.textContent = `${difference.toFixed(1)}°C`;
-  summaryEl.textContent = difference === 0
-    ? `Your prediction matched the ${pathway} CanESM5 projection (2081–2100 average).`
-    : `Your +${originalGuess.toFixed(1)}°C prediction was ${difference.toFixed(1)}°C ${direction} the ${pathway} CanESM5 projection (2081–2100 average).`;
+  const arcticIdx = regions.indexOf('Arctic');
+  const globalIdx = regions.indexOf('Global');
+  const arcticYear = arcticIdx >= 0 ? crossing[scenario][arcticIdx] : null;
+  const globalYear = globalIdx >= 0 ? crossing[scenario][globalIdx] : null;
+  if (crossValue) {
+    crossValue.textContent = arcticYear ? String(arcticYear) : 'Not by 2100';
+  }
+  if (crossDetail) {
+    const arcticClause = arcticYear
+      ? `Arctic passes +3°C in ${arcticYear}`
+      : 'Arctic stays below +3°C';
+    const globalClause = globalYear
+      ? `global mean crosses in ${globalYear} (${scCode}).`
+      : `global mean stays below +3°C (${scCode}).`;
+    crossDetail.textContent = `${arcticClause}; ${globalClause}`;
+  }
 }
 
 function firstTrailingCrossing(years, values, threshold, windowLen) {
@@ -471,7 +484,7 @@ async function hydrateDataSummaries() {
     renderComparison();
     renderGuess();
     renderRace();
-    renderJourneyPass();
+    renderTakeaway();
   } catch (err) {
     console.warn('Summary hydration fallback active:', err);
   }
@@ -480,9 +493,9 @@ async function hydrateDataSummaries() {
 ArcticState.subscribe((_st, changed) => {
   if (changed.scenario) {
     syncScenarioButtons();
-    renderComparison();
     renderGuess();
     renderRace();
+    renderTakeaway();
   }
 });
 
@@ -510,7 +523,7 @@ syncScenarioButtons();
 renderComparison();
 renderGuess();
 renderRace();
-renderJourneyPass();
+renderTakeaway();
 onScroll();
 syncHowto();
 hydrateDataSummaries();
@@ -523,19 +536,14 @@ if (restartBtn) {
     shown = false;
     hasGuessed = false;
     hasPickedScenario = true; // keep default High selected
-    journeyRecord = null;
-    ArcticState.setScenario('high');
-    ArcticState.setYear(2050);
-    ArcticState.clearSelectedLocation();
     $('#guessPlot')?.classList.remove('used');
     $('#result')?.classList.remove('show');
     const revealBtn = $('#revealBtn');
     if (revealBtn) revealBtn.textContent = 'Reveal the future ↗';
     renderGuess();
     renderRace();
-    renderJourneyPass();
+    renderTakeaway();
     syncHowto();
-    history.replaceState(null, '', '#start');
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' });
   });
@@ -544,7 +552,6 @@ if (restartBtn) {
 // Chapter 03 primary visualizations
 PolarMap.init();
 TimeChart.init();
-StoryEnhancements.init();
 
 // Scroll-over sticky offset helper (keeps tall pinned sections fully scrollable)
 (function initStickyOffsets() {

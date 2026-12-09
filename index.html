@@ -123,87 +123,31 @@
         <div class="section-fill"></div>
       </div>
       <div class="inner">
-        <header class="comparisonIntro">
-          <div class="comparisonMeta">
-            <span>THE DECISION IN THE DATA</span>
-            <span>02 / COMPARE</span>
+        <div class="splitBand">
+          <div class="bandCopy">
+            <div class="chapterline">CHAPTER 02 · ARCTIC AMPLIFICATION</div>
+            <h2>The Arctic warms 2.5× to 3.9× faster than the planet.</h2>
+            <p class="lead">Global averages mask polar extremes: by 2081–2100, the Arctic runs <strong
+                id="gapRangeText">+4.6°C to +8.6°C</strong> hotter than Earth overall.</p>
+            <div class="callout" id="comparisonCallout"><b>Key pattern:</b> Under High emissions, the multiplier drops
+              (3.9× → 2.5×) only because the whole planet heats up (+5.7°C), pushing the Arctic to +14.3°C.</div>
+            <a class="bandJump" href="#timemachine">Next: explore where that heat builds inside the Arctic ↓</a>
           </div>
-          <h2>Three futures.<br><span>One shared baseline.</span></h2>
-          <p class="lead">By the end of the century, every pathway warms the Arctic faster than the planet. But the
-            size of that warming depends dramatically on emissions.</p>
-        </header>
-
-        <div class="comparisonDashboard">
-          <article class="comparisonChartCard" aria-labelledby="comparisonChartTitle">
-            <div class="comparisonCardEyebrow">MODEL COMPARISON</div>
-            <h3 id="comparisonChartTitle">Warming by 2081–2100</h3>
-            <p class="comparisonBaseline">Relative to 1995–2014 · °C</p>
-            <div class="comparisonLegend" aria-hidden="true">
-              <span><i class="legendGlobal"></i>Global mean</span>
-              <span><i class="legendArctic"></i>Arctic mean</span>
+          <div class="bandVisual">
+            <div class="dumbbell">
+              <div class="inputRow" style="padding-bottom:6px">
+                <div><strong>Global vs. Arctic warming (2081–2100)</strong>
+                  <p class="small">°C above 1995–2014 baseline · CanESM5</p>
+                </div>
+              </div><svg id="comparisonSvg" viewBox="0 0 680 270" role="img"
+                aria-label="Dumbbell chart comparing global and Arctic warming for three CanESM5 emissions scenarios"></svg>
+              <div class="key"><span class="swatch" style="background:#d3dfe5;border:2px solid #7394a3"></span> Whole
+                planet
+                <span class="swatch" style="background:#208ed1;margin-left:14px"></span> Arctic, colored by scenario
+              </div>
             </div>
-            <div class="comparisonAxis" aria-hidden="true"><span>0</span><span>4</span><span>8</span><span>12</span><span>16°C</span></div>
-            <div class="comparisonRows" id="comparisonRows" role="group" aria-label="Select an emissions pathway">
-              <button type="button" class="comparisonRow" data-scenario="low" aria-pressed="false">
-                <span class="comparisonRowLabel"><b>LOW</b><small>SSP1-2.6</small></span>
-                <span class="comparisonBars">
-                  <span class="comparisonBar comparisonBarGlobal"><i></i><em class="comparisonGlobalValue">1.6°</em></span>
-                  <span class="comparisonBar comparisonBarArctic"><i></i><em class="comparisonArcticValue">6.2°</em></span>
-                </span>
-              </button>
-              <button type="button" class="comparisonRow" data-scenario="mid" aria-pressed="false">
-                <span class="comparisonRowLabel"><b>MIDDLE</b><small>SSP2-4.5</small></span>
-                <span class="comparisonBars">
-                  <span class="comparisonBar comparisonBarGlobal"><i></i><em class="comparisonGlobalValue">2.9°</em></span>
-                  <span class="comparisonBar comparisonBarArctic"><i></i><em class="comparisonArcticValue">9.2°</em></span>
-                </span>
-              </button>
-              <button type="button" class="comparisonRow active" data-scenario="high" aria-pressed="true">
-                <span class="comparisonRowLabel"><b>HIGH</b><small>SSP5-8.5</small></span>
-                <span class="comparisonBars">
-                  <span class="comparisonBar comparisonBarGlobal"><i></i><em class="comparisonGlobalValue">5.7°</em></span>
-                  <span class="comparisonBar comparisonBarArctic"><i></i><em class="comparisonArcticValue">14.3°</em></span>
-                </span>
-              </button>
-            </div>
-            <p class="comparisonChartNote">Same zero baseline and 0–16°C axis for all scenarios. Select a row to
-              explore the gap.</p>
-          </article>
-
-          <aside class="scenarioSpotlight" id="scenarioSpotlight" aria-live="polite">
-            <div class="spotlightTop">
-              <span>SCENARIO SPOTLIGHT</span>
-              <strong id="comparisonSpotlightCode">SSP5-8.5</strong>
-            </div>
-            <div class="spotlightMetric">
-              <span>ARCTIC WARMING</span>
-              <strong id="comparisonSpotlightArctic">+14.3°C</strong>
-            </div>
-            <div class="spotlightGlobal">
-              <span>GLOBAL WARMING</span>
-              <strong id="comparisonSpotlightGlobal">+5.7°C</strong>
-            </div>
-            <div class="spotlightRatio">
-              <span>THE ARCTIC WARMS</span>
-              <strong id="comparisonSpotlightRatio">2.5×</strong>
-              <small>FASTER THAN THE PLANET</small>
-            </div>
-            <p id="comparisonSpotlightNote">Continued high emissions push both the planet and the Arctic toward the
-              largest warming in the comparison.</p>
-            <a class="spotlightLink" href="#timemachine">Explore this path in the Time Machine</a>
-          </aside>
-        </div>
-
-        <div class="comparisonDifference">
-          <div class="comparisonEquation" aria-label="High-emissions Arctic warming minus low-emissions Arctic warming equals the pathway gap">
-            <strong id="comparisonHighValue">14.3°C</strong><span>−</span><strong id="comparisonLowValue">6.2°C</strong><span>=</span><strong id="comparisonDifferenceValue">8.1°C</strong>
           </div>
-          <p>The emissions pathway makes an enormous difference—even the low-emissions scenario leaves a much warmer
-            Arctic.</p>
         </div>
-        <p class="comparisonSource">Source: CanESM5 (r1i1p1f1), near-surface air temperature (<code>tas</code>)
-          anomalies. Values compare the 2081–2100 mean with 1995–2014. These are <strong>single-model projections</strong>,
-          not a multi-model ensemble.</p>
       </div>
     </section>
 
@@ -295,184 +239,8 @@
             </div>
           </div>
         </div>
-        <div class="threeFutures" aria-labelledby="threeFuturesTitle">
-          <div class="threeFuturesHeader">
-            <div>
-              <div class="eyebrow">THREE FUTURES · ONE SELECTED YEAR</div>
-              <h3 id="threeFuturesTitle">Compare every pathway without leaving the Time Machine.</h3>
-            </div>
-            <p>Values are CanESM5 Arctic-wide annual mean temperature anomalies. Select a card to update the map;
-              move the year slider to update all three. Year-to-year variability means an occasional lower-emissions
-              year can still be warmer than another pathway.</p>
-          </div>
-          <div class="threeFuturesGrid" role="group" aria-label="Compare and select emissions pathways">
-            <button type="button" class="futureCard" data-scenario="low" aria-pressed="false">
-              <span class="futureCardTop"><b>SSP1-2.6</b><span>Low</span></span>
-              <strong id="futureLowValue">—</strong>
-              <small id="futureLowYear">2050 · projected</small>
-            </button>
-            <button type="button" class="futureCard" data-scenario="mid" aria-pressed="false">
-              <span class="futureCardTop"><b>SSP2-4.5</b><span>Middle</span></span>
-              <strong id="futureMidValue">—</strong>
-              <small id="futureMidYear">2050 · projected</small>
-            </button>
-            <button type="button" class="futureCard active" data-scenario="high" aria-pressed="true">
-              <span class="futureCardTop"><b>SSP5-8.5</b><span>High</span></span>
-              <strong id="futureHighValue">—</strong>
-              <small id="futureHighYear">2050 · projected</small>
-            </button>
-          </div>
-        </div>
         <p class="methodsNote">Single-model projections: CMIP6 CanESM5 (<code>r1i1p1f1</code>) annual anomalies vs.
           1995–2014.</p>
-      </div>
-    </section>
-
-    <section class="futureReveal" id="futureReveal" aria-labelledby="futureRevealTitle">
-      <div class="futureSticky" id="futureSticky">
-        <div class="futureScene futureSceneLow">
-          <div class="futureSceneCopy">
-            <div class="chapterline">THE CHOICE AHEAD · 2081–2100 MEAN</div>
-            <h2 id="futureRevealTitle">Two pathways. One Arctic.</h2>
-            <p>Strong mitigation limits the change, but does not erase it.</p>
-            <div class="futureTempLabel">
-              <span>SSP1-2.6 · LOW EMISSIONS</span>
-              <strong id="revealLowTemp">+6.2°C</strong>
-              <small>CanESM5 Arctic projection vs. 1995–2014</small>
-            </div>
-          </div>
-          <svg class="futureLandscape" viewBox="0 0 1440 620" preserveAspectRatio="none" aria-hidden="true">
-            <path fill="#b8e7ee" d="M0 340L165 210 315 330 470 150 620 345 785 215 955 345 1120 150 1270 320 1440 205V620H0Z" />
-            <path fill="#eafafa" d="M0 405L245 290 410 420 635 270 835 420 1060 305 1260 405 1440 300V620H0Z" />
-            <path fill="#397b9d" d="M0 455Q230 420 430 458T850 462T1440 440V620H0Z" />
-            <g fill="#e7f8f6" stroke="#b9e8e8" stroke-width="4">
-              <path d="M70 480l260-28 95 48-72 44-265-8z"/><path d="M520 510l210-34 92 42-60 57-225-8z"/>
-              <path d="M925 472l292-30 140 48-82 60-310-7z"/>
-            </g>
-          </svg>
-        </div>
-        <div class="futureScene futureSceneHigh" id="futureSceneHigh">
-          <div class="futureSceneCopy">
-            <div class="chapterline">THE CHOICE AHEAD · 2081–2100 MEAN</div>
-            <h2>Two pathways. One Arctic.</h2>
-            <p>Continued high emissions reveal a much warmer polar future.</p>
-            <div class="futureTempLabel">
-              <span>SSP5-8.5 · HIGH EMISSIONS</span>
-              <strong id="revealHighTemp">+14.3°C</strong>
-              <small>CanESM5 Arctic projection vs. 1995–2014</small>
-            </div>
-          </div>
-          <svg class="futureLandscape" viewBox="0 0 1440 620" preserveAspectRatio="none" aria-hidden="true">
-            <path fill="#b3cad2" d="M0 350L165 225 315 340 470 170 620 355 785 230 955 355 1120 170 1270 330 1440 220V620H0Z" />
-            <path fill="#e9d8c8" d="M0 420L245 315 410 435 635 295 835 438 1060 330 1260 420 1440 325V620H0Z" />
-            <path fill="#25667d" d="M0 458Q230 420 430 463T850 466T1440 444V620H0Z" />
-            <g fill="#e8f1ef" stroke="#c8dedb" stroke-width="4">
-              <path d="M95 506l125-18 55 29-45 32-128-5z"/><path d="M600 525l102-19 48 28-35 38-107-5z"/>
-              <path d="M1080 500l135-19 72 31-48 37-143-6z"/>
-            </g>
-          </svg>
-        </div>
-        <div class="futureRevealEdge" id="futureRevealEdge" aria-hidden="true"><span>HIGH-EMISSIONS FUTURE</span></div>
-        <div class="futureProgress" id="futureRevealProgress" role="progressbar"
-          aria-label="High-emissions future revealed" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
-          <div class="futureProgressLabel"><span>THE FUTURE CHANGES</span><strong id="futureRevealPercent">0%</strong></div>
-          <div class="futureProgressTrack" aria-hidden="true"><i id="futureRevealBar"></i></div>
-        </div>
-      </div>
-    </section>
-
-    <section class="section seaIce section-waved wave-b" id="seaice" aria-labelledby="seaIceTitle">
-      <div class="section-backdrop" aria-hidden="true"><div class="section-fill"></div></div>
-      <div class="inner">
-        <div class="seaIceHeader">
-          <div>
-            <div class="chapterline">OBSERVED RECORD · SEA ICE &amp; LIFE</div>
-            <h2 id="seaIceTitle">Less summer ice means less hunting habitat.</h2>
-            <p class="lead">Move through the satellite record of September Arctic sea-ice extent, then see why the
-              disappearing platform matters for polar bears.</p>
-          </div>
-          <div class="dataDistinction" aria-label="Difference between observed and modeled data">
-            <div><span class="dataBadge observed">OBSERVED</span><b>Sea ice</b><small>NSIDC satellite record · 1979–2026</small></div>
-            <div><span class="dataBadge modeled">MODELED</span><b>Temperature</b><small>CanESM5 projections · 2015–2100</small></div>
-          </div>
-        </div>
-        <div class="seaIceGrid">
-          <div class="seaIceChartPanel">
-            <header class="seaIceChartHeader">
-              <div class="seaIceChartMeta"><span>THE SATELLITE RECORD</span><span>1979–2026</span></div>
-              <h3>Where did the summer ice go?</h3>
-              <p>Arctic September sea-ice extent · million km²</p>
-              <span class="seaIceLiveValue" id="seaIceValue" aria-live="polite">—</span>
-            </header>
-            <svg id="seaIceChart" viewBox="0 0 680 310" role="img"
-              aria-label="Line chart of observed September Arctic sea-ice extent from 1979 to 2026"></svg>
-            <label class="seaIceSliderLabel" for="seaIceRange">Explore the satellite record <output id="seaIceYearOutput">2026</output></label>
-            <input class="range" type="range" id="seaIceRange" min="1979" max="2026" value="2026" step="1"
-              aria-label="Observed sea-ice year from 1979 to 2026" />
-            <div class="seaIceQuickYears" role="group" aria-label="Jump to a notable sea-ice year">
-              <button type="button" data-sea-ice-year="1979" aria-pressed="false">1979 · First year</button>
-              <button type="button" data-sea-ice-year="2012" aria-pressed="false">2012 · Record low</button>
-              <button type="button" data-sea-ice-year="2026" aria-pressed="true">2026 · Latest</button>
-            </div>
-            <p class="small" id="seaIceChange" aria-live="polite"></p>
-          </div>
-          <aside class="bearPanel" aria-labelledby="bearPanelTitle">
-            <header class="bearDataHeader">
-              <div><span>SEPTEMBER</span><strong id="bearPanelYear">2026</strong></div>
-              <div class="observedOnly">OBSERVED · NOT PROJECTED</div>
-            </header>
-            <div class="iceAreaGraphic">
-              <svg viewBox="0 0 480 470" role="img" aria-labelledby="iceAreaTitle iceAreaDesc">
-                <title id="iceAreaTitle">Selected September sea-ice extent compared with 1979</title>
-                <desc id="iceAreaDesc">Circle area represents the selected year's September sea-ice extent relative to 1979. The polar bear is symbolic.</desc>
-                <defs>
-                  <pattern id="iceDotGrid" width="72" height="72" patternUnits="userSpaceOnUse">
-                    <circle cx="8" cy="8" r="2" fill="#84c7d6" opacity=".32"/>
-                  </pattern>
-                  <radialGradient id="iceAreaFill" cx="40%" cy="34%" r="70%">
-                    <stop stop-color="#bdeff3" stop-opacity=".78"/><stop offset="1" stop-color="#55b8c8" stop-opacity=".4"/>
-                  </radialGradient>
-                  <linearGradient id="comparisonFloe" x1="0" y1="0" x2="0" y2="1">
-                    <stop stop-color="#f7ffff"/><stop offset="1" stop-color="#bceff1"/>
-                  </linearGradient>
-                  <linearGradient id="polarBearFur" x1="0" y1="0" x2="0" y2="1">
-                    <stop stop-color="#fffef7"/><stop offset=".65" stop-color="#f0f8f5"/><stop offset="1" stop-color="#cde6e7"/>
-                  </linearGradient>
-                  <filter id="comparisonBearShadow" x="-30%" y="-30%" width="160%" height="180%">
-                    <feDropShadow dx="0" dy="6" stdDeviation="6" flood-color="#001927" flood-opacity=".28"/>
-                  </filter>
-                </defs>
-                <rect width="480" height="470" rx="28" fill="#071f32"/>
-                <rect width="480" height="470" rx="28" fill="url(#iceDotGrid)"/>
-                <path d="M0 365Q120 354 235 360t245-12v122H0Z" fill="#0c3851" opacity=".88"/>
-                <path d="M0 382Q116 368 232 379t248-12" fill="none" stroke="#65c9d7" stroke-width="2" opacity=".38"/>
-                <circle cx="240" cy="223" r="150" fill="none" stroke="#85aec0" stroke-width="4" stroke-dasharray="7 7" opacity=".62"/>
-                <circle id="iceExtentCircle" cx="240" cy="223" r="124" fill="url(#iceAreaFill)" stroke="#85d8e3" stroke-width="4"/>
-                <line x1="0" x2="480" y1="248" y2="235" stroke="#6ec8d5" stroke-width="2" opacity=".43"/>
-                <g class="comparisonFloe" filter="url(#comparisonBearShadow)">
-                  <path d="M90 318l43-22 205 2 50 24-38 20-221-1z" fill="url(#comparisonFloe)" stroke="#a8e5e9" stroke-width="3"/>
-                  <path d="M112 322q72 10 147 3t108 1" fill="none" stroke="#70d5dd" stroke-width="4" opacity=".72"/>
-                </g>
-                <ellipse cx="241" cy="306" rx="84" ry="10" fill="#032034" opacity=".22"/>
-                <image class="polarBearArtwork" href="assets/polar-bear-flat.png" x="115" y="190" width="250" height="125"
-                  preserveAspectRatio="xMidYMid meet"/>
-              </svg>
-              <p>Circle area compares extent with the 1979 baseline—not a geographic ice map.</p>
-            </div>
-            <div class="bearMetrics">
-              <div><span>ICE EXTENT</span><strong id="bearExtentValue">4.81</strong><small>million km²</small></div>
-              <div><span>VS. 1979</span><strong id="bearChangeValue">−31.8%</strong><small>September averages</small></div>
-            </div>
-            <p class="bearNarrative" id="bearNarrative">The 2026 September average is far below the 1979 reading,
-              even though individual years can rebound.</p>
-            <div class="bearLegend">
-              <i aria-hidden="true"></i>
-              <p><span id="bearPanelTitle">Cyan circle area represents the selected year's ice extent relative to
-                  1979.</span> The polar bear illustration is symbolic, not a population estimate.</p>
-            </div>
-          </aside>
-        </div>
-        <p class="seaIceSource">Source: <a href="https://nsidc.org/data/g02135/versions/4" target="_blank" rel="noopener">NSIDC Sea Ice Index v4</a>, September monthly Northern Hemisphere extent (million km²). Ecological context: <a href="https://www.usgs.gov/centers/alaska-science-center/science/health-and-energetics-polar-bears" target="_blank" rel="noopener">USGS Polar Bear Research</a>.</p>
       </div>
     </section>
 
@@ -509,77 +277,32 @@
         <div class="section-backdrop" aria-hidden="true">
           <div class="section-fill"></div>
         </div>
-        <div class="inner">
-          <div class="endingMeta"><span>YOUR JOURNEY, YOUR DISCOVERY</span><span>FINAL CHAPTER</span></div>
-          <div class="endingHero">
-            <div class="endingHeroCopy">
-              <h2>Your ticket<br><span>back from 2100.</span></h2>
-              <p class="endingLead">You started with a prediction. Now you've seen the numbers behind three possible
-                futures. Take home what the journey revealed.</p>
+        <div class="inner"><span class="stamp">JOURNEY COMPLETE · 2100</span>
+          <h2>The Arctic warms first, and fastest.</h2>
+          <p class="endingLead">Every emissions pathway heats the poles far beyond the global mean—but strong mitigation
+            cuts end-of-century Arctic warming from <span id="endingHighVal">+14.3°C</span> down to <span
+              id="endingLowVal">+6.2°C</span>.</p>
+          <p class="endingWhy">These charts make that pattern hard to miss: guessing first makes the model surprise
+            land, the dumbbell exposes how much global averages hide, the Time Machine shows pathways splitting after
+            2040, and the +3°C race shows the Arctic crossing the threshold decades early.</p>
+          <div class="takeawayGrid" id="takeawayStats" aria-live="polite">
+            <div class="takeawayCard">
+              <div class="takeawayLabel">YOUR GUESS VS. THE MODEL</div>
+              <div class="takeawayValue" id="takeawayModelValue">+14.3°C</div>
+              <p class="takeawayDetail" id="takeawayGuessDetail"></p>
             </div>
-            <div class="endingTicket" aria-hidden="true">
-              <span class="ticketFlake">✳</span><strong>2100</strong><small>ARCTIC EXPEDITION</small>
+            <div class="takeawayCard">
+              <div class="takeawayLabel">ARCTIC AMPLIFICATION</div>
+              <div class="takeawayValue" id="takeawayMultValue">2.5× faster</div>
+              <p class="takeawayDetail" id="takeawayMultDetail"></p>
             </div>
-          </div>
-          <div class="returnPass">
-            <div class="passEyebrow">YOUR ARCTIC EXPLORER PASS</div>
-            <div class="passPrediction" id="passPrediction" aria-live="polite">
-              <div class="passMetric">
-                <span>YOU GUESSED</span>
-                <strong id="passGuessValue">—</strong>
-              </div>
-              <div class="passMetric">
-                <span>MODEL SAYS</span>
-                <strong id="passModelValue">—</strong>
-              </div>
-              <div class="passMetric">
-                <span>DIFFERENCE</span>
-                <strong id="passDifferenceValue">—</strong>
-              </div>
-            </div>
-            <p class="passPredictionSummary" id="passPredictionSummary">Reveal your prediction in Chapter 01 to
-              personalize this ticket.</p>
-            <div class="passDivider" aria-hidden="true"></div>
-            <h3>Three things you discovered</h3>
-            <div class="takeawayGrid">
-              <div class="takeawayCard">
-                <svg class="takeawayIcon" viewBox="0 0 24 24" aria-hidden="true">
-                  <circle cx="12" cy="12" r="8.5"></circle><path d="M3.8 12h16.4M12 3.5c2.4 2.4 3.6 5.2 3.6 8.5S14.4 18.1 12 20.5M12 3.5C9.6 5.9 8.4 8.7 8.4 12s1.2 6.1 3.6 8.5"></path>
-                </svg>
-                <div class="takeawayBody">
-                  <div class="takeawayValue">The Arctic warms faster.</div>
-                  <p class="takeawayDetail">Across the CanESM5 pathways, Arctic warming reaches about 2.5–3.9 times
-                    the global average.</p>
-                </div>
-              </div>
-              <div class="takeawayCard">
-                <svg class="takeawayIcon" viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M10 5a2 2 0 0 1 4 0v8.2a4 4 0 1 1-4 0V5Z"></path><path d="M12 8v8"></path>
-                </svg>
-                <div class="takeawayBody">
-                  <div class="takeawayValue">Different emissions, different futures.</div>
-                  <p class="takeawayDetail">CanESM5 Arctic warming ranges from +6.2°C under low emissions to +14.3°C
-                    under high emissions for 2081–2100.</p>
-                </div>
-              </div>
-              <div class="takeawayCard">
-                <svg class="takeawayIcon" viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M2.5 8.5c2.1 0 2.1-1.3 4.2-1.3s2.1 1.3 4.2 1.3 2.1-1.3 4.2-1.3 2.1 1.3 4.2 1.3 2.1-1.3 2.1-1.3M2.5 12.5c2.1 0 2.1-1.3 4.2-1.3s2.1 1.3 4.2 1.3 2.1-1.3 4.2-1.3 2.1 1.3 4.2 1.3 2.1-1.3 2.1-1.3M2.5 16.5c2.1 0 2.1-1.3 4.2-1.3s2.1 1.3 4.2 1.3 2.1-1.3 4.2-1.3 2.1 1.3 4.2 1.3 2.1-1.3 2.1-1.3"></path>
-                </svg>
-                <div class="takeawayBody">
-                  <div class="takeawayValue">Sea ice is already disappearing.</div>
-                  <p class="takeawayDetail">Observed September Arctic sea-ice extent was about 32% lower in 2026 than
-                    in 1979, affecting ice-dependent wildlife.</p>
-                </div>
-              </div>
+            <div class="takeawayCard">
+              <div class="takeawayLabel">FIRST TO +3°C (10-YR MEAN)</div>
+              <div class="takeawayValue" id="takeawayCrossValue">2027</div>
+              <p class="takeawayDetail" id="takeawayCrossDetail"></p>
             </div>
           </div>
-          <div class="endingCta">
-            <h3>The Arctic's future isn't fixed.</h3>
-            <p class="endingConclusion">Every scenario brings warming, but the choices made today shape how much the
-              Arctic changes by 2100.</p>
-            <a href="#start" class="btn" id="restartBtn">Take another journey ↻</a>
-          </div>
+          <a href="#start" class="btn" id="restartBtn">Take another journey ↻</a>
           <div class="aboutBlock" aria-labelledby="aboutTitle">
             <div class="aboutHeader">
               <div>
@@ -606,12 +329,11 @@
             <details class="methodsDrawer">
               <summary>Read technical notes &amp; regional definitions</summary>
               <p>Arctic regional averages weight grid cells ≥66.5°N by area (<code>Δ sin φ</code>); map context displays
-                ≥60°N. Temperature anomalies use a 1995–2014 baseline and one CanESM5 run—not a multi-model ensemble.
-                Global means use cosine-latitude weighting from the historical and SSP1-2.6 / SSP2-4.5 / SSP5-8.5
-                runs. +3°C crossing years for the Arctic and Global use trailing 10-year running means; midlatitude and
-                tropic milestone years come from the project’s regional proposal analysis. The sea-ice chapter is
-                separate: it uses observed NSIDC Sea Ice Index v4 September monthly extent for 1979–2026, not a model
-                temperature projection.</p>
+                ≥60°N. Global means use cosine-latitude weighting from CanESM5 historical and SSP1-2.6 / SSP2-4.5 /
+                SSP5-8.5 runs. +3°C crossing years for the Arctic and Global match trailing 10-year running means from
+                the exported series; midlatitude and tropic milestone years come from the project’s regional proposal
+                analysis. All figures show one climate model’s air temperature projections, not sea-ice extent or a
+                multi-model ensemble.</p>
             </details>
           </div>
         </div>
@@ -624,7 +346,6 @@
   <script src="js/state.js"></script>
   <script src="js/polar-map.js"></script>
   <script src="js/time-chart.js"></script>
-  <script src="js/story-enhancements.js"></script>
   <script src="js/main.js"></script>
 </body>
 
